@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE Chemistry Hub Pro Complete Studio — 終極備考、合成路線、計數與題庫中心</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+    .periodic-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(46px, 1fr));
+      gap: 4px;
+    }
+    .periodic-wrapper { overflow-x: auto; padding-bottom: 8px; }
+    .glass-header { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    @media print {
+      header, aside, #notesDrawer, #notesDrawerOverlay, #toast, .no-print { display: none !important; }
+      main { padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 glass-header bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="menuToggle" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="開啟選單">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('overview')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-fuchsia-600 flex items-center justify-center text-white font-bold shadow">⚗️</div>
+          <div>
+            <span class="font-bold text-base sm:text-lg tracking-tight">HKDSE Chemistry Hub <span class="text-cyan-600 dark:text-cyan-400">Studio</span></span>
+            <span class="hidden sm:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">Complete 5**</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 max-w-md hidden md:block relative">
+        <input id="globalSearch" type="text" placeholder="搜尋課題、句式、合成路線、計數、題庫、合併筆記..."
+          class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <div id="searchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-80 overflow-y-auto z-50"></div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="langToggle" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-mono font-bold transition" title="切換語言 / Switch Language">
+          中 / EN
+        </button>
+        <button onclick="switchView('planner')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
+          <span>🗓️</span><span data-i18n="planner">備考排程</span>
+        </button>
+        <button id="openNotesDrawerBtn" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+          <span>➕</span><span class="hidden sm:inline">記錄補充筆記</span>
+        </button>
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+          <span class="text-slate-500">完成度</span>
+          <span id="headerProgressText" class="font-mono font-bold text-cyan-600 dark:text-cyan-400">0%</span>
+        </div>
+        <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="切換主題">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-[1440px] mx-auto flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-y-auto transition-transform duration-200 -translate-x-full lg:translate-x-0 p-4 space-y-5">
+      <div class="md:hidden">
+        <input id="mobileSearch" type="text" placeholder="篩選課題..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+      </div>
+
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">核心總覽與進階工作台</p>
+        <nav class="space-y-0.5 text-sm">
+          <button data-nav="overview" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🏠 <span data-i18n="overview">總覽與備考儀表板</span></button>
+          <button data-nav="aitutor" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🤖 <span data-i18n="aitutor">化學 AI 小助手</span></button>
+          <button data-nav="aigrader" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧑‍🏫 <span data-i18n="aigrader">AI 改卷 (DSE 標準)</span></button>
+          <button data-nav="pastpapers" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📚 <span data-i18n="pastpapers">DSE 歷屆試題 (2012–2026)</span></button>
+          <button data-nav="mockexam" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">⏱️ <span data-i18n="mockexam">限時模擬考試 (Mock Exam)</span></button>
+          <button data-nav="electivelab" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧪 選修深度工作台 (IR/MS/晶胞/Ea)</button>
+          <button data-nav="qualgame" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🕵️ 定性分析推理小遊戲</button>
+          <button data-nav="synthmap" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🗺️ 有機合成與逆向路線圖</button>
+          <button data-nav="curlyarrows" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🏹 有機機理 Curly Arrows 動畫</button>
+          <button data-nav="calclab" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧮 進階計數與熱力學工作台</button>
+          <button data-nav="databook" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📖 E° 速查表與 DSE 常數卡</button>
+          <button data-nav="qbank" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📝 歷屆題庫與扣分拆解</button>
+          <button data-nav="planner" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left justify-between">
+            <span>🗓️ 溫習排程與版本備份</span>
+            <span id="dueReviewBadge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">0</span>
+          </button>
+          <button data-nav="revision" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧭 備考與間隔重複中心</button>
+          <button data-nav="phrasebank" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🗣️ Marking Scheme 句式庫</button>
+          <button data-nav="laberrors" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧯 實驗誤差、安全與廢液</button>
+          <button data-nav="matrices" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📊 跨課題對照與鑑別矩陣</button>
+          <button data-nav="curves" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📉 圖表與曲線分析實驗室</button>
+          <button data-nav="noteslog" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left justify-between">
+            <span>📒 補充筆記庫 (Notes Log)</span>
+            <span id="customNotesBadge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">0</span>
+          </button>
+          <button data-nav="periodic" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">⚛️ 週期表與趨勢分析</button>
+          <button data-nav="reference" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📋 定性分析、乾燥劑與裝置</button>
+          <button data-nav="deepnotes" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📚 深度補遺：機理／物化／選修</button>
+        </nav>
+      </div>
+
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">互動實驗室 (6 合 1)</p>
+        <nav class="space-y-0.5 text-sm">
+          <button data-nav="lab:balancer" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">⚖️ 方程式配平器</button>
+          <button data-nav="lab:stoich" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧪 摩爾／濃度／滴定計算</button>
+          <button data-nav="lab:redox" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🔋 半反應與 E° 電池計算</button>
+          <button data-nav="lab:equilibrium" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🔄 ICE 平衡與勒沙特列模擬</button>
+          <button data-nav="lab:iupac" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧬 IUPAC 有機命名訓練器</button>
+          <button data-nav="lab:diagrams" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📈 加熱冷卻與能級 SVG 圖</button>
+        </nav>
+      </div>
+
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">操練與溫習</p>
+        <nav class="space-y-0.5 text-sm">
+          <button data-nav="drill:mc" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🎯 MC 排除法操練</button>
+          <button data-nav="drill:sq" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">✍️ 長題目關鍵字清單</button>
+          <button data-nav="drill:flashcards" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🃏 閃卡速記 (Flashcards)</button>
+          <button data-nav="drill:errors" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left justify-between">
+            <span>📓 錯題本</span>
+            <span id="errorCountBadge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">12 大必修課題 (Core)</p>
+        <nav id="coreNav" class="space-y-0.5 text-sm"></nav>
+      </div>
+
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">3 大選修課題 (Electives)</p>
+        <nav id="electiveNav" class="space-y-0.5 text-sm"></nav>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+        <button id="restoreDefaultNotesBtn" class="w-full px-3 py-2 text-xs text-cyan-700 dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 rounded-xl transition text-left">
+          ♻️ 還原預設已合併筆記
+        </button>
+        <button id="resetProgressBtn" class="w-full px-3 py-2 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition text-left">
+          🗑️ 重設本地進度與錯題本
+        </button>
+      </div>
+    </aside>
+
+    <div id="sidebarOverlay" class="fixed inset-0 z-20 bg-slate-950/50 hidden lg:hidden"></div>
+    <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6"></main>
+  </div>
+
+  <!-- 快速記錄補充筆記 Drawer -->
+  <div id="notesDrawerOverlay" class="fixed inset-0 z-50 bg-slate-950/50 hidden"></div>
+  <aside id="notesDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h2 class="font-bold text-base">➕ 記錄補充筆記 (Missing Notes Log)</h2>
+        <p class="text-xs text-slate-500">自動存入 localStorage 並合併顯示於對應課題</p>
+      </div>
+      <button id="closeNotesDrawerBtn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+    </div>
+    <form id="quickNoteForm" class="p-4 space-y-3 overflow-y-auto flex-1">
+      <div>
+        <label class="text-xs font-medium text-slate-500">所屬課題</label>
+        <select id="qNoteTopic" class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-500">筆記類別</label>
+        <select id="qNoteType" class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <option value="mechanism">機理與箭嘴 (mechanism)</option>
+          <option value="trap">陷阱與 5** 對照 (trap)</option>
+          <option value="equation">方程式與循環 (equation)</option>
+          <option value="apparatus">儀器與乾燥劑 (apparatus)</option>
+          <option value="keyword">關鍵字 (keyword)</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-500">標題</label>
+        <input id="qNoteTitle" required type="text" placeholder="例如：返滴定 (Back titration) 誤差分析" class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-500">內容／方程式／解析</label>
+        <textarea id="qNoteBody" required rows="5" placeholder="寫下條件、試劑顏色、箭嘴步驟或 5** 寫法..." class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm">儲存並合併至課題</button>
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+        <button type="button" onclick="switchView('noteslog'); closeNotesDrawer();" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium">開啟完整筆記庫管理</button>
+      </div>
+    </form>
+  </aside>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 0. CORE DATA CONSTANTS (RESTORED TO FIX ReferenceError)
+    // =========================================================================
+    const SRS_INTERVALS_DAYS = [0, 1, 3, 7, 14, 30];
+    const NOTE_TYPE_LABELS = {
+      mechanism: '機理與箭嘴',
+      trap: '陷阱與 5** 對照',
+      equation: '方程式與循環',
+      apparatus: '儀器與乾燥劑',
+      keyword: '關鍵字'
+    };
+    const CAT_STYLE = {
+      alkali: 'bg-rose-500/15 border-rose-500/30',
+      alkaline: 'bg-orange-500/15 border-orange-500/30',
+      transition: 'bg-amber-500/15 border-amber-500/30',
+      metal: 'bg-yellow-500/15 border-yellow-500/30',
+      metalloid: 'bg-emerald-500/15 border-emerald-500/30',
+      nonmetal: 'bg-cyan-500/15 border-cyan-500/30',
+      halogen: 'bg-indigo-500/15 border-indigo-500/30',
+      noble: 'bg-purple-500/15 border-purple-500/30'
+    };
+
+    const SYLLABUS = [
+      { id:'c1', type:'core', code:'Core 1', icon:'🌍', title:'地球 (Planet Earth)', summary:'大氣、海洋與岩石中的化學物質與分離方法。', apparatus:'蒸餾、分餾、結晶裝置', reagents:'AgNO₃(aq), BaCl₂(aq)', colors:'AgCl 白沉澱', traps:'混淆物理變化與化學變化；漏寫「過濾後結晶」步驟。', modelAnswer:'先溶解於水，過濾除去不溶雜質，加熱蒸發濃縮濾液至飽和，冷卻結晶後過濾並以少量冷水洗滌晶體。', keywords:['分餾','結晶','焰色測試','物理變化'] },
+      { id:'c2', type:'core', code:'Core 2', icon:'⚛️', title:'微觀世界 I (Microscopic World I)', summary:'原子結構、鍵結、晶體結構與性質。', apparatus:'分子模型', reagents:'蒸餾水', colors:'無', traps:'混淆離子鍵與分子間力；寫「導電因為有電子」而未寫「離域電子/自由流動離子」。', modelAnswer:'巨型離子結構中的離子在固態時被固定位置無法移動；熔融或溶於水後，離子變成可自由流動，故能導電。', keywords:['離域電子','自由流動離子','巨型共價','範德華力'] },
+      { id:'c3', type:'core', code:'Core 3', icon:'🔩', title:'金屬 (Metals)', summary:'金屬活性序、提取法、摩爾計算與腐蝕保護。', apparatus:'滴定與加熱還原裝置', reagents:'稀酸、O₂、CuSO₄(aq)', colors:'鐵鏽紅棕色', traps:'忽略限量試劑；保護鐵時誤將陰極保護寫成提供電子給水而非鐵。', modelAnswer:'鋅比鐵更活潑，會優先氧化（犧牲性保護）並將電子經導線流向鐵，抑制鐵被氧化生成 Fe²⁺。', keywords:['限量試劑','犧牲性保護','摩爾比','經驗式'] },
+      { id:'c4', type:'core', code:'Core 4', icon:'🧪', title:'酸與鹽基 (Acids & Bases)', summary:'強弱酸鹼、pH、滴定分析與製鹽方法。', apparatus:'滴定管、移液管、錐形瓶', reagents:'酚酞、甲基橙', colors:'酚酞：無色↔粉紅', traps:'弱酸強鹼中和熱小於 -57 kJ mol⁻¹；誤以蒸餾水潤洗滴定管。', modelAnswer:'弱酸在水中只部分電離，中和時需吸收部分熱能以促使剩餘弱酸分子進一步電離，因此放出的淨熱能較少。', keywords:['部分電離','當量點','標準溶液','返滴定'] },
+      { id:'c5', type:'core', code:'Core 5', icon:'⛽', title:'化石燃料與碳化合物', summary:'石油分餾、烷烴、烯烴、自由基取代與加成聚合。', apparatus:'催化裂解裝置', reagents:'Br₂(in organic solvent), 酸化 KMnO₄', colors:'溴水橙→無色；KMnO₄ 紫→無色', traps:'寫烯烴與溴水反應時漏寫「無色」或誤寫需要 UV 光。', modelAnswer:'在室溫及暗處，橙色溴溶液加入烯烴後迅速褪色變為無色，證明存在 C=C 雙鍵。', keywords:['催化裂解','自由基取代','親電加成','同系物'] },
+      { id:'c6', type:'core', code:'Core 6', icon:'❄️', title:'微觀世界 II (Microscopic World II)', summary:'VSEPR 分子形狀、極性、氫鍵與冰的密度。', apparatus:'分子幾何模型', reagents:'水、乙醇', colors:'無', traps:'以為有極性鍵就一定是極性分子；漏寫「正四面體/三角錐體」。', modelAnswer:'冰中水分子透過氫鍵形成開放的六角形晶格結構，體積比液態水大，因此密度較低，能浮於水面。', keywords:['VSEPR','偶極矩','氫鍵','孤電子對'] },
+      { id:'c7', type:'core', code:'Core 7', icon:'🔋', title:'氧化還原與化學電池', summary:'氧化數、鹽橋功能、燃料電池與電解。', apparatus:'鹽橋、鉑電極', reagents:'KMnO₄, K₂Cr₂O₇, KI', colors:'Cr₂O₇²⁻ 橙→綠', traps:'誤寫電子經鹽橋流動（其實是離子移動）。', modelAnswer:'鹽橋提供可移動離子分別流入兩個半電池以保持溶液電中性，並完成外電路以外的閉合迴路。', keywords:['電中性','鹽橋','優先放電','陽極氧化'] },
+      { id:'c8', type:'core', code:'Core 8', icon:'🔥', title:'化學反應與能量', summary:'焓變、量熱法與赫斯定律循環。', apparatus:'發泡膠杯量熱計', reagents:'酸鹼溶液', colors:'無', traps:'赫斯定律箭嘴方向錯；漏寫標準狀態符號。', modelAnswer:'根據赫斯定律，反應的總焓變只取決於初態與末態，與反應途徑無關。', keywords:['赫斯定律','標準生成焓','熱散失','比熱容'] },
+      { id:'c9', type:'core', code:'Core 9', icon:'⚡', title:'反應速率 (Rate of Reaction)', summary:'碰撞理論、催化劑與氣體摩爾體積。', apparatus:'氣體針筒、倒置量筒', reagents:'MnO₂(s), H₂O₂(aq)', colors:'無', traps:'升高溫度時只提「碰撞頻率增加」，漏寫「擁有 ≥ Eₐ 能量的有效碰撞比例大幅增加」。', modelAnswer:'催化劑提供另一條活化能 (Eₐ) 較低的反應途徑，使更多分子擁有足夠能量進行有效碰撞。', keywords:['有效碰撞','活化能','催化劑','摩爾體積'] },
+      { id:'c10', type:'core', code:'Core 10', icon:'⚖️', title:'化學平衡 (Chemical Equilibrium)', summary:'Kc 表達式、ICE 表格與勒沙特列原理。', apparatus:'恆溫水浴', reagents:'Fe³⁺/SCN⁻, NO₂/N₂O₄', colors:'FeSCN²⁺ 血紅色', traps:'誤將純固體 (s) 或純液體 (l) 放入 Kc 表達式；忘記只有溫度會改變 Kc。', modelAnswer:'增加壓強時，平衡會向氣體摩爾數較少的一方移動，以減低增加壓強帶來的影響；Kc 數值保持不變。', keywords:['Kc','勒沙特列原理','動態平衡','反應商 Q'] },
+      { id:'c11', type:'core', code:'Core 11', icon:'🧬', title:'碳化合物的化學', summary:'同分異構、順反異構、旋光異構與有機轉化。', apparatus:'回流與蒸餾裝置', reagents:'LiAlH₄, NaBH₄, PCl₃, K₂Cr₂O₇/H⁺', colors:'Cu(OH)₂/斐林試劑', traps:'手性碳定義漏寫「四個不同原子團」；混淆回流與蒸餾。', modelAnswer:'氧化醇製備醛時須使用「即時蒸餾」以防止醛被進一步氧化為羧酸。', keywords:['手性碳','順反異構','回流加熱','酯化反應'] },
+      { id:'c12', type:'core', code:'Core 12', icon:'📊', title:'化學世界的規律', summary:'過渡金屬特性、第 3 週期氧化物酸鹼性與熔點趨勢。', apparatus:'pH 計', reagents:'HCl(aq), NaOH(aq)', colors:'V²⁺紫 V³⁺綠 VO²⁺藍 VO₂⁺黃', traps:'誤以為 Al₂O₃ 只是鹼性氧化物（其實是兩性）。', modelAnswer:'Al₂O₃ 為兩性氧化物，既能與強酸反應生成 Al³⁺ 鹽，亦能與強鹼反應生成偏鋁酸根 [Al(OH)₄]⁻。', keywords:['兩性氧化物','過渡金屬','可變氧化數','催化特性'] },
+      { id:'e13', type:'elective', code:'Elective 13', icon:'🏭', title:'工業化學 (Industrial Chemistry)', summary:'哈柏法、氯鹼膜電池、Arrhenius 方程與綠色化學。', apparatus:'離子交換膜電解池', reagents:'Fe 催化劑, Brine', colors:'Cl₂ 黃綠色氣體', traps:'綠色化學誤寫「零污染」而非「原子經濟性高/減少有害副產物」。', modelAnswer:'原子經濟性 = (目標產物式量 / 所有反應物總式量) × 100%。', keywords:['Arrhenius','離子交換膜','原子經濟性','哈柏法'] },
+      { id:'e14', type:'elective', code:'Elective 14', icon:'🧱', title:'物料化學 (Materials Chemistry)', summary:'晶胞 (SC/BCC/FCC)、聚合物、液晶與納米物料。', apparatus:'X 射線繞射', reagents:'己二酸、己二胺 (Nylon)', colors:'無', traps:'混淆熱塑性與熱固性塑膠的交聯共價鍵。', modelAnswer:'FCC 面心立方晶胞含 4 個原子，配位數為 12，堆積效率高達 74.0%。', keywords:['FCC','配位數','交聯共價鍵','液晶'] },
+      { id:'e15', type:'elective', code:'Elective 15', icon:'🔬', title:'分析化學 (Analytical Chemistry)', summary:'IR/MS 光譜、比爾-朗伯定律、色譜法與容量分析。', apparatus:'紅外光譜儀、比色計、TLC 板', reagents:'AgNO₃, 2,4-DNP, Tollens', colors:'Tollens 銀鏡', traps:'IR 忘記 O–H 寬峰與 C=O 尖強峰的區別。', modelAnswer:'1700 cm⁻¹ 左右出現強而尖的吸收峰代表存在 C=O 羰基；3200–3550 cm⁻¹ 寬峰代表 O–H 氫鍵。', keywords:['IR 光譜','質譜 MS','Rf 值','比爾-朗伯定律'] }
+    ];
+
+    const DEFAULT_MERGED_NOTES = [
+      { id:'d1', topicId:'c4', type:'trap', title:'返滴定 (Back Titration) 誤差分析', body:'若滴定管未以標準溶液潤洗，測得的體積會偏大，導致計算出的過量酸摩爾數偏高，最終樣品含量偏低。' },
+      { id:'d2', topicId:'c11', type:'mechanism', title:'親電加成與馬氏規則', body:'不對稱烯烴與 HX 反應時，H 傾向加在原有 H 原子較多的雙鍵碳上，以形成較穩定的碳正離子中間體。' },
+      { id:'d3', topicId:'c7', type:'keyword', title:'鹽橋必背功能句式', body:'提供可移動離子維持兩半電池溶液的電中性，並完成閉合迴路（切忌寫成「讓電子通過」）。' },
+      { id:'d4', topicId:'e15', type:'apparatus', title:'IR 常見關鍵峰位速記', body:'O–H (醇)：3200–3600 cm⁻¹ 寬峰；C=O：1680–1750 cm⁻¹ 強尖峰；C–O：1050–1300 cm⁻¹。' }
+    ];
+
+    const ELEMENTS = [
+      { z:1, sym:'H', name:'氫', mass:'1.0', p:1, g:1, cat:'nonmetal', cfg:'1', en:2.20, r:37, ie:1312 },
+      { z:2, sym:'He', name:'氦', mass:'4.0', p:1, g:18, cat:'noble', cfg:'2', en:null, r:31, ie:2372 },
+      { z:3, sym:'Li', name:'鋰', mass:'6.9', p:2, g:1, cat:'alkali', cfg:'2,1', en:0.98, r:152, ie:520 },
+      { z:4, sym:'Be', name:'鈹', mass:'9.0', p:2, g:2, cat:'alkaline', cfg:'2,2', en:1.57, r:112, ie:900 },
+      { z:5, sym:'B', name:'硼', mass:'10.8', p:2, g:13, cat:'metalloid', cfg:'2,3', en:2.04, r:85, ie:801 },
+      { z:6, sym:'C', name:'碳', mass:'12.0', p:2, g:14, cat:'nonmetal', cfg:'2,4', en:2.55, r:77, ie:1086 },
+      { z:7, sym:'N', name:'氮', mass:'14.0', p:2, g:15, cat:'nonmetal', cfg:'2,5', en:3.04, r:70, ie:1402 },
+      { z:8, sym:'O', name:'氧', mass:'16.0', p:2, g:16, cat:'nonmetal', cfg:'2,6', en:3.44, r:66, ie:1314 },
+      { z:9, sym:'F', name:'氟', mass:'19.0', p:2, g:17, cat:'halogen', cfg:'2,7', en:3.98, r:64, ie:1681 },
+      { z:10, sym:'Ne', name:'氖', mass:'20.2', p:2, g:18, cat:'noble', cfg:'2,8', en:null, r:69, ie:2081 },
+      { z:11, sym:'Na', name:'鈉', mass:'23.0', p:3, g:1, cat:'alkali', cfg:'2,8,1', en:0.93, r:186, ie:496 },
+      { z:12, sym:'Mg', name:'鎂', mass:'24.3', p:3, g:2, cat:'alkaline', cfg:'2,8,2', en:1.31, r:160, ie:738 },
+      { z:13, sym:'Al', name:'鋁', mass:'27.0', p:3, g:13, cat:'metal', cfg:'2,8,3', en:1.61, r:143, ie:578 },
+      { z:14, sym:'Si', name:'矽', mass:'28.1', p:3, g:14, cat:'metalloid', cfg:'2,8,4', en:1.90, r:118, ie:787 },
+      { z:15, sym:'P', name:'磷', mass:'31.0', p:3, g:15, cat:'nonmetal', cfg:'2,8,5', en:2.19, r:110, ie:1012 },
+      { z:16, sym:'S', name:'硫', mass:'32.1', p:3, g:16, cat:'nonmetal', cfg:'2,8,6', en:2.58, r:103, ie:1000 },
+      { z:17, sym:'Cl', name:'氯', mass:'35.5', p:3, g:17, cat:'halogen', cfg:'2,8,7', en:3.16, r:99, ie:1251 },
+      { z:18, sym:'Ar', name:'氬', mass:'39.9', p:3, g:18, cat:'noble', cfg:'2,8,8', en:null, r:97, ie:1521 },
+      { z:19, sym:'K', name:'鉀', mass:'39.1', p:4, g:1, cat:'alkali', cfg:'2,8,8,1', en:0.82, r:227, ie:419 },
+      { z:20, sym:'Ca', name:'鈣', mass:'40.1', p:4, g:2, cat:'alkaline', cfg:'2,8,8,2', en:1.00, r:197, ie:590 },
+      { z:21, sym:'Sc', name:'鈧', mass:'45.0', p:4, g:3, cat:'transition', cfg:'2,8,9,2', en:1.36, r:162, ie:633 },
+      { z:22, sym:'Ti', name:'鈦', mass:'47.9', p:4, g:4, cat:'transition', cfg:'2,8,10,2', en:1.54, r:147, ie:659 },
+      { z:23, sym:'V', name:'釩', mass:'50.9', p:4, g:5, cat:'transition', cfg:'2,8,11,2', en:1.63, r:134, ie:651 },
+      { z:24, sym:'Cr', name:'鉻', mass:'52.0', p:4, g:6, cat:'transition', cfg:'2,8,13,1', en:1.66, r:128, ie:653 },
+      { z:25, sym:'Mn', name:'錳', mass:'54.9', p:4, g:7, cat:'transition', cfg:'2,8,13,2', en:1.55, r:127, ie:717 },
+      { z:26, sym:'Fe', name:'鐵', mass:'55.8', p:4, g:8, cat:'transition', cfg:'2,8,14,2', en:1.83, r:126, ie:762 },
+      { z:27, sym:'Co', name:'鈷', mass:'58.9', p:4, g:9, cat:'transition', cfg:'2,8,15,2', en:1.88, r:125, ie:760 },
+      { z:28, sym:'Ni', name:'鎳', mass:'58.7', p:4, g:10, cat:'transition', cfg:'2,8,16,2', en:1.91, r:124, ie:737 },
+      { z:29, sym:'Cu', name:'銅', mass:'63.5', p:4, g:11, cat:'transition', cfg:'2,8,18,1', en:1.90, r:128, ie:745 },
+      { z:30, sym:'Zn', name:'鋅', mass:'65.4', p:4, g:12, cat:'transition', cfg:'2,8,18,2', en:1.65, r:134, ie:906 },
+      { z:31, sym:'Ga', name:'鎵', mass:'69.7', p:4, g:13, cat:'metal', cfg:'2,8,18,3', en:1.81, r:135, ie:579 },
+      { z:32, sym:'Ge', name:'鍺', mass:'72.6', p:4, g:14, cat:'metalloid', cfg:'2,8,18,4', en:2.01, r:122, ie:762 },
+      { z:33, sym:'As', name:'砷', mass:'74.9', p:4, g:15, cat:'metalloid', cfg:'2,8,18,5', en:2.18, r:119, ie:947 },
+      { z:34, sym:'Se', name:'硒', mass:'79.0', p:4, g:16, cat:'nonmetal', cfg:'2,8,18,6', en:2.55, r:116, ie:941 },
+      { z:35, sym:'Br', name:'溴', mass:'79.9', p:4, g:17, cat:'halogen', cfg:'2,8,18,7', en:2.96, r:114, ie:1140 },
+      { z:36, sym:'Kr', name:'氪', mass:'83.8', p:4, g:18, cat:'noble', cfg:'2,8,18,8', en:3.00, r:110, ie:1351 }
+    ];
+
+    const HALF_CELLS = [
+      { id:'mg', eq:'Mg²⁺ + 2e⁻ ⇌ Mg', e0:-2.37, ox:'Mg', red:'Mg²⁺' },
+      { id:'zn', eq:'Zn²⁺ + 2e⁻ ⇌ Zn', e0:-0.76, ox:'Zn', red:'Zn²⁺' },
+      { id:'fe', eq:'Fe²⁺ + 2e⁻ ⇌ Fe', e0:-0.44, ox:'Fe', red:'Fe²⁺' },
+      { id:'h',  eq:'2H⁺ + 2e⁻ ⇌ H₂', e0:0.00, ox:'H₂', red:'2H⁺' },
+      { id:'cu', eq:'Cu²⁺ + 2e⁻ ⇌ Cu', e0:0.34, ox:'Cu', red:'Cu²⁺' },
+      { id:'ag', eq:'Ag⁺ + e⁻ ⇌ Ag', e0:0.80, ox:'Ag', red:'Ag⁺' },
+      { id:'cl', eq:'Cl₂ + 2e⁻ ⇌ 2Cl⁻', e0:1.36, ox:'2Cl⁻', red:'Cl₂' },
+    ];
+
+    const DSE_CONSTANTS = [
+      { name:'氣體常數 (Gas constant)', sym:'R', val:'8.31 J K⁻¹ mol⁻¹' },
+      { name:'法拉第常數 (Faraday)', sym:'F', val:'96 500 C mol⁻¹' },
+      { name:'阿伏加德羅常數', sym:'N_A', val:'6.02 × 10²³ mol⁻¹' },
+      { name:'RTP 氣體摩爾體積', sym:'V_m (RTP)', val:'24.0 dm³ mol⁻¹' },
+      { name:'STP 氣體摩爾體積', sym:'V_m (STP)', val:'22.4 dm³ mol⁻¹' },
+      { name:'水的比熱容', sym:'c', val:'4.2 J g⁻¹ K⁻¹' }
+    ];
+
+    const IR_GROUPS = [
+      { id:'oh_alc', name:'O–H (醇/酚)', range:'3200–3600 cm⁻¹', shape:'寬而強 (Broad)', ms:'m/z 31 (CH₂OH⁺)', x:95, w:45, h:72 },
+      { id:'oh_acid', name:'O–H (羧酸)', range:'2500–3300 cm⁻¹', shape:'極寬 (Very broad)', ms:'m/z 45 (COOH⁺)', x:130, w:68, h:65 },
+      { id:'ch', name:'C–H (烷烴)', range:'2850–3000 cm⁻¹', shape:'中強尖峰', ms:'m/z 15, 29, 43', x:165, w:26, h:50 },
+      { id:'co', name:'C=O (醛/酮/酸/酯)', range:'1680–1750 cm⁻¹', shape:'強而尖 (Strong, sharp)', ms:'m/z 29 (CHO⁺)', x:240, w:20, h:82 },
+      { id:'cc', name:'C=C (烯烴)', range:'1620–1680 cm⁻¹', shape:'弱至中等', ms:'M⁺ - 28', x:265, w:16, h:42 },
+      { id:'c_o', name:'C–O (醇/酯/醚)', range:'1050–1300 cm⁻¹', shape:'強吸收', ms:'m/z 31, 45', x:325, w:28, h:64 },
+    ];
+
+    const QUAL_CASES = [
+      { flame:'金黃色', naoh:'無沉澱', agno3:'白色沉澱', heat:'無明顯變化', cation:'Na⁺', anion:'Cl⁻', hint:'金黃焰色 = Na⁺；AgNO₃ 白沉澱 = Cl⁻。' },
+      { flame:'丁香紫', naoh:'無沉澱', agno3:'淡黃色沉澱', heat:'無明顯變化', cation:'K⁺', anion:'Br⁻', hint:'丁香紫焰色 = K⁺；AgBr 為淡黃色。' },
+      { flame:'磚紅色', naoh:'白色沉澱（過量不溶）', agno3:'黃色沉澱', heat:'無變化', cation:'Ca²⁺', anion:'I⁻', hint:'磚紅焰色 = Ca²⁺；AgI 為黃色。' },
+      { flame:'藍綠色', naoh:'藍色沉澱', agno3:'無明顯沉澱', heat:'釋出無色氣體使石灰水變濁', cation:'Cu²⁺', anion:'CO₃²⁻', hint:'藍綠焰色與藍沉澱 = Cu²⁺；加酸/熱放 CO₂ = CO₃²⁻。' }
+    ];
+
+    const SYNTH_NODES = [
+      { id:'alkane', label:'烷烴', sub:'R-H', x:80, y:70 },
+      { id:'halo', label:'鹵代烷', sub:'R-X', x:250, y:70 },
+      { id:'alkene', label:'烯烴', sub:'C=C', x:250, y:210 },
+      { id:'alcohol', label:'醇', sub:'R-OH', x:450, y:70 },
+      { id:'aldehyde', label:'醛/酮', sub:'C=O', x:650, y:70 },
+      { id:'acid', label:'羧酸', sub:'-COOH', x:830, y:70 },
+      { id:'ester', label:'酯', sub:'-COO-', x:830, y:210 },
+    ];
+    const SYNTH_EDGES = [
+      { from:'alkane', to:'halo', reagent:'X₂', cond:'UV 光', mech:'自由基取代' },
+      { from:'halo', to:'alcohol', reagent:'NaOH(aq)', cond:'加熱回流', mech:'親核取代' },
+      { from:'alkene', to:'halo', reagent:'HX', cond:'室溫', mech:'親電加成' },
+      { from:'alkene', to:'alcohol', reagent:'H₂O(g)', cond:'H₃PO₄, 高溫壓', mech:'水合反應' },
+      { from:'alcohol', to:'aldehyde', reagent:'K₂Cr₂O₇/H⁺', cond:'即時蒸餾', mech:'氧化反應' },
+      { from:'aldehyde', to:'acid', reagent:'過量 K₂Cr₂O₇/H⁺', cond:'加熱回流', mech:'氧化反應' },
+      { from:'acid', to:'ester', reagent:'R′OH', cond:'濃 H₂SO₄, 回流', mech:'酯化反應' },
+    ];
+    const SYNTH_DRILLS = [
+      { prompt:'由乙烯 (CH₂=CH₂) 合成乙酸乙酯 (CH₃COOCH₂CH₃)', retro:'逆向分析：酯 ⇐ 乙醇 + 乙酸；乙酸 ⇐ 乙醇氧化；乙醇 ⇐ 乙烯水合。', steps:'1. CH₂=CH₂ + H₂O(g) → CH₃CH₂OH (H₃PO₄)\n2. CH₃CH₂OH → CH₃COOH (K₂Cr₂O₇/H⁺, 回流)\n3. CH₃COOH + CH₃CH₂OH ⇌ CH₃COOCH₂CH₃ + H₂O (濃 H₂SO₄, 回流)' },
+      { prompt:'由 1-溴丙烷合成丙酸', retro:'逆向分析：丙酸 ⇐ 1-丙醇 ⇐ 1-溴丙烷。', steps:'1. CH₃CH₂CH₂Br + NaOH(aq) → CH₃CH₂CH₂OH (回流)\n2. CH₃CH₂CH₂OH → CH₃CH₂COOH (過量 K₂Cr₂O₇/H⁺, 回流)' }
+    ];
+
+    const MC_DRILLS = [
+      { id:'mc1', topic:'Core 2', q:'下列何者在固態與熔融狀態均能導電？', options:['NaCl','SiO₂','Cu','S₈'], ans:2, hint:'金屬在固態及液態均有離域電子。', explain:'Cu 含離域電子，固態與熔融態皆可導電。' },
+      { id:'mc2', topic:'Core 4', q:'下列哪一組中和反應的 ΔH 最接近 -57 kJ mol⁻¹？', options:['CH₃COOH + NaOH','HCl + NaOH','HCl + NH₃','HF + NaOH'], ans:1, hint:'強酸 + 強鹼。', explain:'HCl 與 NaOH 皆為強電解質，無需耗能解離。' }
+    ];
+    const QBANK_MC = [
+      { id:'qb1', label:'Core 7', q:'在 Daniell 電池中，鹽橋的主要功能是甚麼？', opts:['傳遞電子','維持溶液電中性','提供 Cu²⁺','降低內電阻至零'], ans:1, elim:'鹽橋透過離子移動保持電中性，絕不傳遞電子。' },
+      { id:'qb2', label:'Core 10', q:'增加壓強對下列哪一個平衡沒有影響？', opts:['N₂ + 3H₂ ⇌ 2NH₃','2SO₂ + O₂ ⇌ 2SO₃','H₂(g) + I₂(g) ⇌ 2HI(g)','N₂O₄ ⇌ 2NO₂'], ans:2, elim:'左右氣體摩爾數相等 (2 = 2)，壓強改變不影響平衡位置。' }
+    ];
+    const FLASHCARDS = [
+      { front:'為什麼冰能浮於水上？', back:'冰中水分子以氫鍵形成開放的六角形晶格，體積較大、密度較低。' },
+      { front:'寫出 Al₂O₃ 與 NaOH(aq) 的反應產物', back:'Na[Al(OH)₄] (偏鋁酸鈉)' },
+      { front:'IR 中 1700 cm⁻¹ 強尖峰代表甚麼？', back:'C=O 羰基 (醛、酮、羧酸或酯)' }
+    ];
+    const PHRASEBANK = [
+      { topic:'Core 2', type:'導電解釋', prompt:'解釋為何 NaCl 熔融態能導電而固態不能。', template:'在固態時，Na⁺ 和 Cl⁻ 被固定於晶格位置，不能自由移動；在熔融狀態下，離子鍵斷裂，離子變成可自由流動的離子，故能導電。', mandatory:['固定於晶格','可自由流動的離子'] },
+      { topic:'Core 9', type:'速率解釋', prompt:'解釋升高溫度為何會加快反應速率。', template:'升高溫度令粒子平均動能增加，碰撞頻率上升，更重要的是擁有能量 ≥ 活化能 (Eₐ) 的有效碰撞比例大幅增加。', mandatory:['有效碰撞比例','≥ 活化能 (Eₐ)'] }
+    ];
+    const LAB_ERRORS = [
+      { area:'量熱實驗', error:'熱量散失到周圍環境', effect:'測得的 ΔT 偏小，計算出的 |ΔH| 偏小', fix:'使用發泡膠杯並加上杯蓋，繪製冷卻曲線外推。' },
+      { area:'酸鹼滴定', error:'誤用蒸餾水潤洗滴定管', effect:'標準溶液被稀釋，所需體積偏大', fix:'必須先以蒸餾水洗淨，再以少量擬裝入的標準溶液潤洗。' }
+    ];
+    const CRYSTAL_MATRIX = [
+      { type:'巨型離子', bond:'離子鍵', mp:'高', cond_s:'不導電', cond_aq:'導電', hardness:'硬而脆' },
+      { type:'巨型共價', bond:'共價鍵', mp:'極高', cond_s:'不導電 (石墨除外)', cond_aq:'不溶', hardness:'極硬' },
+      { type:'簡單分子', bond:'範德華力/氫鍵', mp:'低', cond_s:'不導電', cond_aq:'大多不導電', hardness:'軟' },
+      { type:'巨型金屬', bond:'金屬鍵', mp:'中高', cond_s:'導電', cond_aq:'不溶', hardness:'有延展性' }
+    ];
+    const REDOX_MATRIX = [
+      { reagent:'KMnO₄ / H⁺', role:'強氧化劑', from:'紫色', to:'無色', note:'生成 Mn²⁺' },
+      { reagent:'K₂Cr₂O₇ / H⁺', role:'氧化劑', from:'橙色', to:'綠色', note:'生成 Cr³⁺' },
+      { reagent:'I₂ /澱粉', role:'氧化劑', from:'藍黑色', to:'無色', note:'遇 Na₂S₂O₃ 滴定' }
+    ];
+    const ORG_FLOW = [
+      { step:'1. 加 NaHCO₃(aq)', test:'觀察是否泡騰放 CO₂', result:'確認羧酸 (-COOH)' },
+      { step:'2. 加 Br₂(in CCl₄)', test:'室溫暗處是否褪色', result:'確認烯烴 (C=C)' },
+      { step:'3. 加 2,4-DNP', test:'是否生成橙黃色沉澱', result:'確認醛/酮 (C=O)' }
+    ];
+    const IUPAC_BANK = [
+      { formula:'CH₃CH₂CH₂OH', name:'propan-1-ol', group:'醇 (Alcohol)', reflux:'氧化製醛須即時蒸餾' },
+      { formula:'CH₃COOCH₂CH₃', name:'ethyl ethanoate', group:'酯 (Ester)', reflux:'酸 + 醇 + 濃 H₂SO₄ 加熱回流' }
+    ];
+    const CHECKLIST_30MIN = [
+      '檢查計算題是否寫齊單位 (mol, dm³, kJ mol⁻¹) 及 3 位有效數字',
+      '確認所有熱化學方程式已寫出狀態符號 (s), (l), (g), (aq)',
+      '鹽橋解釋切勿寫「電子移動」，必須寫「離子移動維持電中性」',
+      '有機合成條件必須列明催化劑、溶劑及「加熱回流/即時蒸餾」'
+    ];
+    // =========================================================================
+    // 2C. I18N DICTIONARY & DSE 2012-2026 PAST PAPER ARCHIVE
+    // =========================================================================
+    const I18N = {
+      zh: {
+        overview: '總覽與備考儀表板',
+        aitutor: '化學 AI 小助手',
+        aigrader: 'AI 改卷 (DSE 標準)',
+        pastpapers: 'DSE 歷屆試題 (2012–2026)',
+        mockexam: '限時模擬考試 (Mock Exam)',
+        planner: '備考排程',
+      },
+      en: {
+        overview: 'Overview & Dashboard',
+        aitutor: 'Chemistry AI Tutor',
+        aigrader: 'AI Grader (DSE Rubric)',
+        pastpapers: 'DSE Past Papers (2012–2026)',
+        mockexam: 'Timed Mock Exam',
+        planner: 'Study Planner',
+      }
+    };
+
+    const PAST_PAPERS = [
+      { year: 2026, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '綠色化學、電化學計算、IR/MS 綜合推斷' },
+      { year: 2025, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '滴定曲線、勒沙特列原理、有機合成路線' },
+      { year: 2024, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '返滴定誤差、氯鹼膜電池、Arrhenius 斜率' },
+      { year: 2023, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '赫斯定律循環、氫鍵與沸點、碘量法澱粉時機' },
+      { year: 2022, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '燃料電池、VSEPR 分子形狀、比爾-朗伯定律' },
+      { year: 2021, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '限量試劑、酯化回流與蒸餾、FCC 晶胞' },
+      { year: 2020, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '平衡常數 Kc、第 3 週期氧化物兩性、TLC Rf' },
+      { year: 2019, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '電鍍陽極選擇、催化裂解、自由基取代' },
+      { year: 2018, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '緩衝/弱酸電離、量熱熱散失誤差、Kevlar 氫鍵' },
+      { year: 2017, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '氧化還原滴定、手性碳與旋光異構、哈柏法妥協' },
+      { year: 2016, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '鹽橋電中性、酸雨成因、皂化與鹽析' },
+      { year: 2015, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '鐵鏽指示劑、麥克斯韋-玻爾茲曼、MS 碎片' },
+      { year: 2014, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '金屬提取法、氣體乾燥劑禁忌、接觸法' },
+      { year: 2013, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '摩爾濃度換算、巨型共價 vs 簡單分子、聚乳酸' },
+      { year: 2012, p1a: '36 MC', p1b: 'Core 1–12 綜合結構題', p2: 'Industrial / Materials / Analytical', focus: '首屆 DSE 基礎架構、定性分析沉澱顏色' },
+    ];
+
+    async function callGeminiAPI(systemPrompt, userPrompt) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+      };
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+        } catch (err) {
+          if (attempt === 2) throw err;
+          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+      }
+      return '未能取得回覆，請稍後再試。';
+    }
+
+    // =========================================================================
+    // 3. STATE & NAMESPACED STORAGE (COMPATIBLE WITH hkdse_chem_ultimate_v1)
+    // =========================================================================
+    const LEGACY_KEY = 'hkdse_chem_ultimate_v1';
+    const STUDIO_META_KEY = 'hkdse_chem_studio_meta_v1';
+    const SNAPSHOTS_KEY = 'hkdse_chem_studio_snapshots_v1';
+    const DAY_MS = 86400000;
+
+    let state = {
+      view: 'overview',
+      lang: 'zh',
+      aiChat: [
+        { role: 'assistant', text: '你好！我係你嘅 HKDSE Chemistry AI 小助手。無論係問概念、有機機理、摩爾計數定係 5** 答題句式，隨時問我！' }
+      ],
+      ppProgress: {},
+      completed: [],
+      errors: [],
+      checkedKeywords: {},
+      checklistChecked: {},
+      customNotes: DEFAULT_MERGED_NOTES.map(n => ({ ...n })),
+      srs: {},
+      theme: 'light',
+      trend: 'en',
+      selectedZ: 6,
+      flashIdx: 0,
+      iupacIdx: 0,
+      noteFilter: '',
+      logFilterTopic: 'all',
+      logFilterType: 'all',
+      logSearch: '',
+      editingNoteId: null,
+      curveType: 'titration',
+      titrationMode: 'weak_strong',
+      mbTemp: 'high',
+      matrixTab: 'crystal',
+      synthFilter: 'all',
+      synthDrillIdx: 0,
+      calcTab: 'limiting',
+      qbankTab: 'mc',
+      qbankTopic: 'all',
+      examDate: '2027-04-15',
+      snapshots: [],
+      electiveTab: 'ir',
+      irSelected: 'co',
+      cellA: 'zn',
+      cellB: 'cu',
+      mechTab: 'electrophilic',
+      mechStep: 0,
+      qualIdx: 0,
+      mockActive: false,
+      mockSubmitted: false,
+      mockAnswers: {},
+      mockTimeLeft: 300,
+    };
+    let mockTimerId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(LEGACY_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          state = { ...state, ...s };
+          if (!Array.isArray(state.customNotes)) state.customNotes = DEFAULT_MERGED_NOTES.map(n => ({ ...n }));
+          if (!state.srs || typeof state.srs !== 'object') state.srs = {};
+        }
+        const metaRaw = localStorage.getItem(STUDIO_META_KEY);
+        if (metaRaw) {
+          const meta = JSON.parse(metaRaw);
+          if (meta.examDate) state.examDate = meta.examDate;
+          if (meta.synthFilter) state.synthFilter = meta.synthFilter;
+          if (meta.calcTab) state.calcTab = meta.calcTab;
+          if (meta.qbankTab) state.qbankTab = meta.qbankTab;
+        }
+        const snapRaw = localStorage.getItem(SNAPSHOTS_KEY);
+        if (snapRaw) {
+          const snaps = JSON.parse(snapRaw);
+          if (Array.isArray(snaps)) state.snapshots = snaps;
+        }
+      } catch (_) {}
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(LEGACY_KEY, JSON.stringify({
+          view: state.view, completed: state.completed, errors: state.errors,
+          checkedKeywords: state.checkedKeywords, checklistChecked: state.checklistChecked,
+          customNotes: state.customNotes, srs: state.srs, theme: state.theme,
+          trend: state.trend, selectedZ: state.selectedZ, flashIdx: state.flashIdx,
+          iupacIdx: state.iupacIdx, noteFilter: state.noteFilter,
+          logFilterTopic: state.logFilterTopic, logFilterType: state.logFilterType,
+          logSearch: state.logSearch, editingNoteId: state.editingNoteId,
+          curveType: state.curveType, titrationMode: state.titrationMode,
+          mbTemp: state.mbTemp, matrixTab: state.matrixTab,
+        }));
+        localStorage.setItem(STUDIO_META_KEY, JSON.stringify({
+          examDate: state.examDate, synthFilter: state.synthFilter,
+          calcTab: state.calcTab, qbankTab: state.qbankTab,
+        }));
+        localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(state.snapshots.slice(0, 15)));
+      } catch (_) {}
+      updateBadges();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      const el = document.getElementById('themeIcon');
+      if (el) el.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const dict = I18N[state.lang] || I18N.zh;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const lt = document.getElementById('langToggle');
+      if (lt) lt.textContent = state.lang === 'zh' ? '中 / EN' : 'EN / 中';
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function getDueNotes() {
+      const now = Date.now();
+      return state.customNotes.filter(n => (state.srs[n.id]?.nextReview || 0) <= now);
+    }
+
+    function reviewNoteSRS(noteId, rating) {
+      const cur = state.srs[noteId] || { level: 0, nextReview: 0 };
+      let nextLevel = cur.level;
+      if (rating === 'again') nextLevel = 0;
+      else if (rating === 'hard') nextLevel = Math.max(1, cur.level);
+      else if (rating === 'good') nextLevel = Math.min(SRS_INTERVALS_DAYS.length - 1, cur.level + 1);
+      else if (rating === 'easy') nextLevel = Math.min(SRS_INTERVALS_DAYS.length - 1, cur.level + 2);
+      const days = SRS_INTERVALS_DAYS[nextLevel] || 1;
+      state.srs[noteId] = { level: nextLevel, nextReview: Date.now() + days * DAY_MS };
+      saveState();
+      toast(`已排程 ${days === 0 ? '立即' : days + ' 天後'} 複習（熟練度 L${nextLevel}）`);
+    }
+
+    function updateBadges() {
+      const pct = Math.round((state.completed.length / SYLLABUS.length) * 100);
+      const hp = document.getElementById('headerProgressText');
+      if (hp) hp.textContent = `${pct}%`;
+      document.getElementById('errorCountBadge').textContent = state.errors.length;
+      document.getElementById('customNotesBadge').textContent = state.customNotes.length;
+      document.getElementById('dueReviewBadge').textContent = getDueNotes().length;
+      renderSidebarTopics();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & SEARCH
+    // =========================================================================
+    function renderSidebarTopics() {
+      const makeList = (items) => items.map(t => {
+        const active = state.view === `topic:${t.id}`;
+        const done = state.completed.includes(t.id);
+        const cCount = state.customNotes.filter(n => n.topicId === t.id).length;
+        return `<button data-nav="topic:${t.id}" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-left transition ${
+          active ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-semibold' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+        }"><span class="truncate">${t.icon} ${t.code.replace('Core ','C').replace('Elective ','E')}. ${t.title.split(' ')[0]}</span><span class="flex items-center gap-1 shrink-0">${cCount?`<span class="text-[10px] font-mono px-1.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${cCount}</span>`:''}${done ? '<span class="text-emerald-500 text-xs">✓</span>' : ''}</span></button>`;
+      }).join('');
+
+      document.getElementById('coreNav').innerHTML = makeList(SYLLABUS.filter(s => s.type === 'core'));
+      document.getElementById('electiveNav').innerHTML = makeList(SYLLABUS.filter(s => s.type === 'elective'));
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (!btn.dataset.nav.startsWith('topic:')) {
+          const active = btn.dataset.nav === state.view;
+          btn.className = `nav-btn w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition ${
+            active ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-semibold' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+          }`;
+        }
+        btn.onclick = () => { switchView(btn.dataset.nav); closeSidebar(); };
+      });
+    }
+
+    function switchView(view) {
+      state.view = view;
+      saveState();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    function openNotesDrawer(presetTopicId) {
+      const sel = document.getElementById('qNoteTopic');
+      sel.innerHTML = SYLLABUS.map(s => `<option value="${s.id}">${s.code} · ${s.title}</option>`).join('');
+      if (presetTopicId) sel.value = presetTopicId;
+      document.getElementById('notesDrawerOverlay').classList.remove('hidden');
+      document.getElementById('notesDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeNotesDrawer() {
+      document.getElementById('notesDrawerOverlay').classList.add('hidden');
+      document.getElementById('notesDrawer').classList.add('translate-x-full');
+    }
+
+    function setupSearch() {
+      const input = document.getElementById('globalSearch');
+      const box = document.getElementById('searchResults');
+      input.addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        if (!q) return box.classList.add('hidden');
+        const hits = SYLLABUS.filter(s =>
+          s.title.toLowerCase().includes(q) || s.summary.toLowerCase().includes(q) ||
+          s.reagents.toLowerCase().includes(q) || s.colors.toLowerCase().includes(q) ||
+          s.keywords.some(k => k.toLowerCase().includes(q)) ||
+          state.customNotes.some(n => n.topicId === s.id && (n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q)))
+        );
+        box.innerHTML = hits.length ? hits.map(h => `
+          <button class="w-full text-left px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-b last:border-b-0 border-slate-100 dark:border-slate-800"
+            onclick="document.getElementById('searchResults').classList.add('hidden'); switchView('topic:${h.id}')">
+            <div class="text-sm font-semibold">${h.icon} ${h.code} · ${h.title}</div>
+            <div class="text-xs text-slate-500 truncate">${h.keywords.join(' / ')}</div>
+          </button>`).join('') : '<div class="px-4 py-3 text-sm text-slate-400">找不到相關內容</div>';
+        box.classList.remove('hidden');
+      });
+      document.addEventListener('click', e => {
+        if (!e.target.closest('#globalSearch') && !e.target.closest('#searchResults')) box.classList.add('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 5. VIEWS (EXISTING + 4 NEW STUDIO MODULES)
+    // =========================================================================
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      if (state.view === 'overview') main.innerHTML = renderOverview();
+      else if (state.view === 'aitutor') { main.innerHTML = renderAITutor(); bindAITutor(); }
+      else if (state.view === 'aigrader') { main.innerHTML = renderAIGrader(); bindAIGrader(); }
+      else if (state.view === 'pastpapers') { main.innerHTML = renderPastPapers(); bindPastPapers(); }
+      else if (state.view === 'mockexam') { main.innerHTML = renderMockExam(); bindMockExam(); }
+      else if (state.view === 'electivelab') { main.innerHTML = renderElectiveLab(); bindElectiveLab(); }
+      else if (state.view === 'qualgame') { main.innerHTML = renderQualGame(); bindQualGame(); }
+      else if (state.view === 'curlyarrows') { main.innerHTML = renderCurlyArrows(); bindCurlyArrows(); }
+      else if (state.view === 'databook') { main.innerHTML = renderDataBook(); bindDataBook(); }
+      else if (state.view === 'synthmap') { main.innerHTML = renderSynthMap(); bindSynthMap(); }
+      else if (state.view === 'calclab') { main.innerHTML = renderCalcLab(); bindCalcLab(); }
+      else if (state.view === 'qbank') { main.innerHTML = renderQBank(); bindQBank(); }
+      else if (state.view === 'planner') { main.innerHTML = renderPlanner(); bindPlanner(); }
+      else if (state.view === 'revision') { main.innerHTML = renderRevisionHub(); bindRevisionHub(); }
+      else if (state.view === 'phrasebank') main.innerHTML = renderPhrasebank();
+      else if (state.view === 'laberrors') main.innerHTML = renderLabErrors();
+      else if (state.view === 'matrices') { main.innerHTML = renderMatrices(); bindMatrices(); }
+      else if (state.view === 'curves') { main.innerHTML = renderCurvesLab(); bindCurvesLab(); }
+      else if (state.view === 'noteslog') { main.innerHTML = renderNotesLog(); bindNotesLog(); }
+      else if (state.view === 'periodic') { main.innerHTML = renderPeriodic(); bindPeriodic(); }
+      else if (state.view === 'reference') main.innerHTML = renderReference();
+      else if (state.view === 'deepnotes') main.innerHTML = renderDeepNotes();
+      else if (state.view.startsWith('lab:')) { main.innerHTML = renderLab(state.view.split(':')[1]); bindLab(state.view.split(':')[1]); }
+      else if (state.view.startsWith('drill:')) { main.innerHTML = renderDrill(state.view.split(':')[1]); bindDrill(state.view.split(':')[1]); }
+      else if (state.view.startsWith('topic:')) {
+        const t = SYLLABUS.find(x => x.id === state.view.split(':')[1]) || SYLLABUS[0];
+        main.innerHTML = renderTopic(t); bindTopic(t);
+      }
+      updateBadges();
+    }
+
+    function renderOverview() {
+      const done = state.completed.length;
+      const pct = Math.round((done / SYLLABUS.length) * 100);
+      const due = getDueNotes().length;
+      const daysLeft = Math.max(0, Math.ceil((new Date(state.examDate + 'T00:00:00').getTime() - Date.now()) / DAY_MS));
+      return `
+        <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-cyan-950 text-white p-6 sm:p-8 border border-slate-700/60 shadow-lg">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                Complete Studio · 15 Topics + Synthesis Map + Calc Lab + Q-Bank + Planner
+              </span>
+              <h1 class="text-2xl sm:text-4xl font-bold">HKDSE Chemistry Hub Pro Complete Studio</h1>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                完整保留所有既有模組與合併筆記，並新增互動有機合成與逆向路線圖、進階計數與熱力學工作台、歷屆題庫與扣分拆解，以及溫習排程與版本備份中心。
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="switchView('synthmap')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">合成路線圖</button>
+                <button onclick="switchView('calclab')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm">進階計數</button>
+                <button onclick="switchView('qbank')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm">歷屆題庫</button>
+                <button onclick="switchView('planner')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm">排程與備份</button>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-5 min-w-[240px] border border-white/10">
+              <div class="text-xs text-slate-300">課程完成進度</div>
+              <div class="text-3xl font-mono font-bold text-cyan-300 mt-1">${done} / ${SYLLABUS.length} <span class="text-base text-white">(${pct}%)</span></div>
+              <div class="w-full h-2.5 bg-slate-700 rounded-full mt-3 overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width:${pct}%"></div></div>
+              <div class="text-xs text-slate-300 mt-3 flex justify-between">
+                <span>DSE 倒數：<b class="font-mono text-amber-300">${daysLeft} 天</b></span>
+                <span>待複習：<b class="font-mono text-cyan-300">${due}</b></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="space-y-4">
+          <h2 class="text-xl font-bold">必修與選修課題總覽</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${SYLLABUS.map(t => {
+              const done = state.completed.includes(t.id);
+              const cCount = state.customNotes.filter(n => n.topicId === t.id).length;
+              return `<article onclick="switchView('topic:${t.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 p-5 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-mono px-2 py-0.5 rounded-full ${t.type==='elective'?'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300':'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'}">${t.code}</span>
+                  <span class="flex items-center gap-1.5 text-xs">${cCount?`<span class="font-mono px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${cCount} 補充</span>`:''}<span class="${done?'text-emerald-500 font-semibold':'text-slate-400'}">${done?'✓ 已完成':'未完成'}</span></span>
+                </div>
+                <h3 class="font-bold text-lg">${t.icon} ${t.title}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${t.summary}</p>
+              </article>`;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // NEW MODULE 1: Organic Synthesis & Retrosynthesis Map
+    function renderSynthMap() {
+      const f = state.synthFilter || 'all';
+      const edges = SYNTH_EDGES.filter(e => f === 'all' || e.from === f || e.to === f);
+      const drill = SYNTH_DRILLS[state.synthDrillIdx % SYNTH_DRILLS.length];
+      const nodePos = Object.fromEntries(SYNTH_NODES.map(n => [n.id, n]));
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold">🗺️ 有機合成與逆向路線圖 (Synthesis & Retrosynthesis Map)</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">涵蓋烷烴、烯烴、鹵代烷、醇、醛/酮、羧酸、醯氯、酯、醯胺的試劑、條件、機理與多步轉化操練。</p>
+            </div>
+            <select id="synthFilterSel" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="all" ${f==='all'?'selected':''}>全部官能基節點</option>
+              ${SYNTH_NODES.map(n => `<option value="${n.id}" ${f===n.id?'selected':''}>${n.label} (${n.sub})</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <svg viewBox="0 0 1020 280" class="w-full min-w-[760px] h-auto">
+              ${SYNTH_EDGES.map(e => {
+                const a = nodePos[e.from], b = nodePos[e.to];
+                const hi = f === 'all' || e.from === f || e.to === f;
+                return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${hi?'#06b6d4':'#475569'}" stroke-opacity="${hi?'0.85':'0.2'}" stroke-width="${hi?'2.5':'1.5'}"/>`;
+              }).join('')}
+              ${SYNTH_NODES.map(n => {
+                const active = f === n.id;
+                return `<g class="cursor-pointer" onclick="state.synthFilter='${n.id}'; saveState(); renderMain();">
+                  <rect x="${n.x-48}" y="${n.y-26}" width="96" height="52" rx="12" fill="${active?'#0e7490':'#0f172a'}" stroke="${active?'#22d3ee':'#64748b'}" stroke-width="2"/>
+                  <text x="${n.x}" y="${n.y-4}" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">${n.label}</text>
+                  <text x="${n.x}" y="${n.y+14}" text-anchor="middle" fill="#67e8f9" font-size="11">${n.sub}</text>
+                </g>`;
+              }).join('')}
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <h2 class="font-bold text-base">轉化試劑與機理明細 (${edges.length} 條)</h2>
+              ${edges.map(e => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                <div><span class="font-mono font-bold text-cyan-700 dark:text-cyan-300">${nodePos[e.from].label} → ${nodePos[e.to].label}</span> <span class="text-xs text-slate-500">(${e.mech})</span></div>
+                <div class="text-xs font-mono text-indigo-700 dark:text-indigo-300">${e.reagent} · ${e.cond}</div>
+              </div>`).join('')}
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 h-fit">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold text-base">多步合成與逆向操練</h2>
+                <button id="synthNextBtn" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs">下一題</button>
+              </div>
+              <div class="font-semibold text-sm text-cyan-700 dark:text-cyan-300">${drill.prompt}</div>
+              <div class="p-3 rounded-xl bg-amber-500/10 text-xs text-amber-800 dark:text-amber-200">${drill.retro}</div>
+              <button id="synthRevealBtn" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">顯示正逆向步驟</button>
+              <pre id="synthAns" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-mono whitespace-pre-wrap">${drill.steps}</pre>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindSynthMap() {
+      document.getElementById('synthFilterSel').onchange = e => { state.synthFilter = e.target.value; saveState(); renderMain(); };
+      document.getElementById('synthNextBtn').onclick = () => { state.synthDrillIdx++; saveState(); renderMain(); };
+      document.getElementById('synthRevealBtn').onclick = () => { document.getElementById('synthAns').classList.toggle('hidden'); };
+    }
+
+    // NEW: AI Chemistry Tutor
+    function renderAITutor() {
+      const isEn = state.lang === 'en';
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold">🤖 ${isEn ? 'Chemistry AI Tutor' : '化學 AI 小助手'}</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">${isEn ? 'Ask any HKDSE Chemistry concept, calculation, or mechanism question.' : '隨時提問 DSE 化學概念、反應機理、計數步驟或 5** 答題技巧。'}</p>
+            </div>
+            <button id="aiClearBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">${isEn ? 'Clear Chat' : '清空對話'}</button>
+          </div>
+          <div id="aiChatBox" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 h-[420px] overflow-y-auto space-y-3">
+            ${state.aiChat.map(m => `
+              <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${m.role === 'user' ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100'}">${escapeHtml(m.text)}</div>
+              </div>`).join('')}
+          </div>
+          <form id="aiChatForm" class="flex gap-2">
+            <input id="aiChatInput" type="text" placeholder="${isEn ? 'e.g. Explain why ice floats on water...' : '例如：點解弱酸同強鹼中和熱細過 -57 kJ mol⁻¹？'}" class="flex-1 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"/>
+            <button id="aiSendBtn" type="submit" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm">${isEn ? 'Send' : '發送'}</button>
+          </form>
+        </div>`;
+    }
+
+    function bindAITutor() {
+      const box = document.getElementById('aiChatBox');
+      if (box) box.scrollTop = box.scrollHeight;
+      document.getElementById('aiClearBtn').onclick = () => {
+        state.aiChat = [{ role: 'assistant', text: state.lang === 'en' ? 'Chat cleared. How can I help you with HKDSE Chemistry?' : '對話已清空，有咩 DSE 化學問題想問？' }];
+        renderMain();
+      };
+      document.getElementById('aiChatForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('aiChatInput');
+        const q = inp.value.trim();
+        if (!q) return;
+        inp.value = '';
+        state.aiChat.push({ role: 'user', text: q });
+        state.aiChat.push({ role: 'assistant', text: state.lang === 'en' ? 'Thinking...' : '思考中...' });
+        renderMain();
+        const sys = state.lang === 'en'
+          ? 'You are an expert HKDSE Chemistry 5** tutor. Reply clearly in English with concise Marking Scheme keywords and balanced equations where relevant.'
+          : '你是資深 HKDSE Chemistry 5** 導師。請以清晰繁體中文（夾雜必要英文化學術語）回答，附上 Marking Scheme 關鍵字及平衡方程式。';
+        try {
+          const ans = await callGeminiAPI(sys, q);
+          state.aiChat[state.aiChat.length - 1] = { role: 'assistant', text: ans };
+        } catch (err) {
+          state.aiChat[state.aiChat.length - 1] = { role: 'assistant', text: state.lang === 'en' ? 'Error contacting AI service. Please try again.' : '連線 AI 服務失敗，請稍後再試。' };
+        }
+        renderMain();
+      };
+    }
+
+    // NEW: AI Grader (DSE Rubric - Any Paper)
+    function renderAIGrader() {
+      const isEn = state.lang === 'en';
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold">🧑‍🏫 ${isEn ? 'AI Paper Grader (DSE Standard)' : 'AI 改卷系統（HKDSE 評分標準）'}</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">${isEn ? 'Paste any Chemistry question & student answer. AI grades strictly according to HKDSE Marking Scheme.' : '可貼上任何試卷（Paper 1B / Paper 2 / 校內模擬卷）題目及作答，AI 會按 HKDSE Marking Scheme 嚴格給分並指出扣分點。'}</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <label>${isEn ? 'Paper / Type' : '試卷類別'}
+                  <select id="grPaper" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <option value="Paper 1B (Core)">Paper 1B (Core)</option>
+                    <option value="Paper 2 (Elective)">Paper 2 (Elective)</option>
+                    <option value="Mock / School Exam">校內卷 / 模擬卷</option>
+                  </select>
+                </label>
+                <label>${isEn ? 'Max Marks' : '滿分'}
+                  <input id="grMax" type="number" min="1" max="30" value="4" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"/>
+                </label>
+              </div>
+              <label class="block text-sm">${isEn ? 'Question (Required)' : '題目內容（必填）'}
+                <textarea id="grQuestion" rows="3" placeholder="${isEn ? 'Paste question here...' : '貼上任何化學題目...'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+              </label>
+              <label class="block text-sm">${isEn ? 'Student Answer (Required)' : '你的作答（必填）'}
+                <textarea id="grAnswer" rows="4" placeholder="${isEn ? 'Type or paste student answer...' : '輸入或貼上學生作答...'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+              </label>
+              <label class="block text-sm">${isEn ? 'Optional Reference Marking Scheme' : '自訂參考答案（選填）'}
+                <textarea id="grRef" rows="2" placeholder="${isEn ? 'Leave blank to use AI DSE standard...' : '留空則由 AI 自動按 DSE 標準擬定得分點...'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+              </label>
+              <button id="grRunBtn" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm">${isEn ? 'Grade with DSE Rubric' : '開始 AI 改卷評分'}</button>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col">
+              <h2 class="font-bold text-base mb-2">${isEn ? 'Marking Report & 5** Model Answer' : '批改報告與 5** 範本'}</h2>
+              <div id="grOutput" class="flex-1 p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm whitespace-pre-wrap leading-relaxed overflow-y-auto min-h-[260px]">${isEn ? 'Submit a question and answer to see detailed DSE-style marking.' : '提交題目與作答後，此處會顯示逐點得分、扣分陷阱及 5** 滿分重寫。'}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function bindAIGrader() {
+      document.getElementById('grRunBtn').onclick = async () => {
+        const paper = document.getElementById('grPaper').value;
+        const maxM = document.getElementById('grMax').value || 4;
+        const q = document.getElementById('grQuestion').value.trim();
+        const a = document.getElementById('grAnswer').value.trim();
+        const ref = document.getElementById('grRef').value.trim();
+        const out = document.getElementById('grOutput');
+        if (!q || !a) { toast(state.lang === 'en' ? 'Please enter both question and answer.' : '請輸入題目及作答內容'); return; }
+        out.textContent = state.lang === 'en' ? 'Grading according to HKDSE Marking Scheme...' : '正在按 HKDSE 評分標準批改中...';
+        const sys = state.lang === 'en'
+          ? 'You are an official HKDSE Chemistry chief examiner. Grade strictly according to HKDSE Marking Scheme rules: award marks point-by-point (1M/1A style), deduct for missing state symbols/wrong terms/missing keywords, and provide a full-mark 5** model answer.'
+          : '你是 HKDSE Chemistry 閱卷員。請嚴格按照 HKDSE Marking Scheme 評分標準批改任何試卷：1. 給出總分 (X / 滿分)；2. 逐點標註得分與扣分原因（如漏寫狀態符號、錯關鍵字）；3. 列出 5** 滿分示範答案。請以繁體中文回覆（保留必要英文術語）。';
+        const prompt = `Paper: ${paper}\nMax Marks: ${maxM}\nQuestion:\n${q}\n\nStudent Answer:\n${a}\n${ref ? `\nReference Marking Scheme:\n${ref}` : ''}`;
+        try {
+          out.textContent = await callGeminiAPI(sys, prompt);
+        } catch (err) {
+          out.textContent = state.lang === 'en' ? 'Grading failed. Please try again.' : '改卷失敗，請稍後再試。';
+        }
+      };
+    }
+
+    // NEW: DSE Past Paper Archive (2012-2026)
+    function renderPastPapers() {
+      const isEn = state.lang === 'en';
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold">📚 ${isEn ? 'HKDSE Chemistry Past Papers (2012–2026)' : 'HKDSE Chemistry 歷屆試題總覽 (2012–2026)'}</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">${isEn ? 'Track completion & scores for every year from 2012 to 2026. Click AI Grader to mark any question.' : '完整收錄 2012 至 2026 年共 15 屆考卷結構與重點課題，可記錄完成狀態與自填分數；任何題目均可直接交由 AI 改卷。'}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${PAST_PAPERS.map(pp => {
+              const p = state.ppProgress[pp.year] || { done: false, score: '' };
+              return `
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-lg font-mono font-bold text-cyan-700 dark:text-cyan-300">HKDSE ${pp.year}</span>
+                    <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+                      <input type="checkbox" data-ppy="${pp.year}" class="pp-done w-4 h-4 rounded" ${p.done ? 'checked' : ''}/>
+                      <span>${isEn ? 'Done' : '已完成'}</span>
+                    </label>
+                  </div>
+                  <div class="text-xs space-y-1 text-slate-600 dark:text-slate-300">
+                    <div><b>Paper 1A:</b> ${pp.p1a} · <b>Paper 1B:</b> ${pp.p1b}</div>
+                    <div><b>Paper 2:</b> ${pp.p2}</div>
+                    <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300"><b>${isEn ? 'Key Focus:' : '重點考點：'}</b>${pp.focus}</div>
+                  </div>
+                  <div class="flex items-center gap-2 pt-1">
+                    <input type="text" data-pps="${pp.year}" value="${escapeHtml(p.score)}" placeholder="${isEn ? 'Score e.g. 78/84' : '自填分數 如 78/84'}" class="pp-score flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"/>
+                    <button onclick="switchView('aigrader')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-xs font-semibold">${isEn ? 'AI Grade' : 'AI 改卷'}</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function bindPastPapers() {
+      document.querySelectorAll('.pp-done').forEach(chk => chk.onchange = () => {
+        const y = chk.dataset.ppy;
+        state.ppProgress[y] = { ...(state.ppProgress[y] || {}), done: chk.checked };
+        saveState();
+      });
+      document.querySelectorAll('.pp-score').forEach(inp => inp.onchange = () => {
+        const y = inp.dataset.pps;
+        state.ppProgress[y] = { ...(state.ppProgress[y] || {}), score: inp.value.trim() };
+        saveState();
+        toast(`已儲存 ${y} 分數記錄`);
+      });
+    }
+
+    // NEW MODULE 4: Study Planner & Export Manager
+    function renderPlanner() {
+      const daysLeft = Math.max(0, Math.ceil((new Date(state.examDate + 'T00:00:00').getTime() - Date.now()) / DAY_MS));
+      const due = getDueNotes();
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold">🗓️ 溫習排程與版本備份中心 (Planner & Export)</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">DSE 倒數計時、間隔重複佇列、localStorage 版本快照管理，以及獨立 .md 匯出與列印講義。</p>
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+              <button id="saveSnapBtn" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">建立版本快照</button>
+              <button id="exportStandaloneMd" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">匯出獨立 .md</button>
+              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">列印講義</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="text-xs text-slate-500">DSE 目標日期</div>
+              <input id="examDateInput" type="date" value="${escapeHtml(state.examDate)}" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"/>
+              <div class="text-2xl font-mono font-bold text-amber-600 dark:text-amber-300">剩餘 ${daysLeft} 天</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500">今日待複習筆記</div>
+              <div class="text-2xl font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-2">${due.length} 則</div>
+              <button onclick="switchView('revision')" class="mt-3 text-xs text-indigo-600 dark:text-indigo-300 hover:underline">前往間隔重複佇列 →</button>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500">已存版本快照</div>
+              <div class="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-300 mt-2">${state.snapshots.length} 個</div>
+            </div>
+          </div>
+
+          <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <h2 class="font-bold text-lg">💾 本地版本快照 (Snapshots)</h2>
+            ${state.snapshots.length ? state.snapshots.map((s, idx) => `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div><span class="font-mono font-semibold">${escapeHtml(s.label)}</span> <span class="text-xs text-slate-500">(${s.notesCount} 則筆記 · ${s.doneCount}/15 課題)</span></div>
+                <div class="flex gap-2 text-xs">
+                  <button data-restore="${idx}" class="restore-snap px-3 py-1 rounded-lg bg-cyan-600 text-white">還原</button>
+                  <button data-del-snap="${idx}" class="del-snap px-3 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300">刪除</button>
+                </div>
+              </div>
+            `).join('') : '<p class="text-sm text-slate-500">尚未建立快照，按右上角「建立版本快照」即可備份目前筆記與進度。</p>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function bindPlanner() {
+      document.getElementById('examDateInput').onchange = e => { state.examDate = e.target.value || '2027-04-15'; saveState(); renderMain(); };
+      document.getElementById('saveSnapBtn').onclick = () => {
+        state.snapshots.unshift({
+          label: new Date().toLocaleString('zh-HK'),
+          notesCount: state.customNotes.length,
+          doneCount: state.completed.length,
+          customNotes: state.customNotes.map(n => ({ ...n })),
+          completed: [...state.completed],
+          srs: JSON.parse(JSON.stringify(state.srs)),
+        });
+        saveState(); renderMain(); toast('已建立版本快照');
+      };
+      document.querySelectorAll('.restore-snap').forEach(b => b.onclick = () => {
+        const s = state.snapshots[+b.dataset.restore];
+        if (!s) return;
+        state.customNotes = s.customNotes.map(n => ({ ...n }));
+        state.completed = [...s.completed];
+        state.srs = JSON.parse(JSON.stringify(s.srs || {}));
+        saveState(); renderMain(); toast('已還原快照');
+      });
+      document.querySelectorAll('.del-snap').forEach(b => b.onclick = () => {
+        state.snapshots.splice(+b.dataset.delSnap, 1);
+        saveState(); renderMain(); toast('已刪除快照');
+      });
+      document.getElementById('exportStandaloneMd').onclick = () => {
+        const lines = ['# HKDSE Chemistry Hub Complete Studio 講義', `匯出時間：${new Date().toLocaleString('zh-HK')}`, ''];
+        for (const t of SYLLABUS) {
+          lines.push(`## ${t.code} · ${t.title}`, `關鍵字：${t.keywords.join(' / ')}`, `5** 範本：${t.modelAnswer}`);
+          state.customNotes.filter(n => n.topicId === t.id).forEach(n => lines.push(`- **${n.title}**：${n.body.replace(/\n+/g, ' / ')}`));
+          lines.push('');
+        }
+        const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hkdse_chem_complete_studio.md'; a.click(); toast('已匯出獨立 .md 講義');
+      };
+    }
+
+    // =========================================================================
+    // 5. VIEWS (EXISTING + 4 NEW STUDIO MODULES + 4 FULL UPGRADES)
+    // =========================================================================
+    function renderElectiveLab() {
+      const tab = state.electiveTab || 'ir';
+      const ir = IR_GROUPS.find(g => g.id === state.irSelected) || IR_GROUPS[3];
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold">🧪 選修課題深度工作台 (Paper 2 專屬)</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">分析化學 (IR/MS/Rf)、物料化學 (晶胞 SC/BCC/FCC)、工業化學 (阿倫尼烏斯圖)。</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button data-et="ir" class="et-btn px-3 py-2 rounded-xl border ${tab==='ir'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">IR/MS 光譜</button>
+              <button data-et="rf" class="et-btn px-3 py-2 rounded-xl border ${tab==='rf'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">色譜 Rf</button>
+              <button data-et="crystal" class="et-btn px-3 py-2 rounded-xl border ${tab==='crystal'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">晶胞計算</button>
+              <button data-et="arrh" class="et-btn px-3 py-2 rounded-xl border ${tab==='arrh'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">阿倫尼烏斯 Ea</button>
+            </div>
+          </div>
+
+          ${tab === 'ir' ? `
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 class="font-bold text-lg">互動式 IR 紅外光譜與質譜 (MS) 峰位判讀器</h2>
+              <div class="flex flex-wrap gap-2">
+                ${IR_GROUPS.map(g => `<button data-ir="${g.id}" class="ir-btn px-3 py-1.5 rounded-xl text-xs border ${state.irSelected===g.id?'bg-indigo-600 text-white border-indigo-600':'border-slate-300 dark:border-slate-700'}">${g.name}</button>`).join('')}
+              </div>
+              <svg viewBox="0 0 420 175" class="w-full h-auto rounded-xl bg-slate-50 dark:bg-slate-800/80 p-2">
+                <line x1="30" y1="20" x2="395" y2="20" stroke="#94a3b8" stroke-width="1.5"/>
+                <line x1="30" y1="145" x2="395" y2="145" stroke="#64748b" stroke-width="1.5"/>
+                <text x="35" y="162" fill="#64748b" font-size="10">4000</text>
+                <text x="140" y="162" fill="#64748b" font-size="10">3000</text>
+                <text x="235" y="162" fill="#64748b" font-size="10">1700</text>
+                <text x="315" y="162" fill="#64748b" font-size="10">1200</text>
+                <text x="372" y="162" fill="#64748b" font-size="10">500 cm⁻¹</text>
+                ${IR_GROUPS.map(g => {
+                  const active = g.id === state.irSelected;
+                  return `<path d="M ${g.x - g.w/2} 20 Q ${g.x} ${20 + g.h * 1.4} ${g.x + g.w/2} 20" fill="${active?'rgba(6,182,212,0.22)':'none'}" stroke="${active?'#06b6d4':'#64748b'}" stroke-width="${active?3:1.2}" stroke-opacity="${active?1:0.35}"/>`;
+                }).join('')}
+              </svg>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30"><div class="text-xs text-slate-500">波數範圍</div><div class="font-mono font-bold text-cyan-700 dark:text-cyan-300">${ir.range}</div></div>
+                <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30"><div class="text-xs text-slate-500">峰形特徵</div><div class="font-semibold">${ir.shape}</div></div>
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30"><div class="text-xs text-slate-500">常見 MS 碎片</div><div class="font-mono text-xs mt-1">${ir.ms}</div></div>
+              </div>
+            </div>
+          ` : tab === 'rf' ? `
+            <div class="max-w-2xl bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 class="font-bold text-lg">色譜法 R<sub>f</sub> 值計算器</h2>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <label>溶質移動距離 (cm) <input id="rf_sol" type="number" step="any" value="4.2" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"/></label>
+                <label>溶劑前沿距離 (cm) <input id="rf_front" type="number" step="any" value="7.5" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"/></label>
+              </div>
+              <button id="rf_go" class="px-5 py-2 rounded-xl bg-cyan-600 text-white text-sm font-semibold">計算 R<sub>f</sub></button>
+              <div id="rf_out" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 font-mono text-sm">R_f = 0.56（極性中等，恆介於 0 與 1）</div>
+            </div>
+          ` : tab === 'crystal' ? `
+            <div class="max-w-3xl bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 class="font-bold text-lg">晶胞結構 (SC / BCC / FCC) 對照與計算</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="font-bold text-cyan-600">SC 簡單立方</div><div class="text-xs mt-1">原子數：8×(1/8) = <b>1</b><br>配位數：<b>6</b><br>堆積效率：<b>52.4%</b></div></div>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="font-bold text-indigo-600">BCC 體心立方</div><div class="text-xs mt-1">原子數：8×(1/8)+1 = <b>2</b><br>配位數：<b>8</b><br>堆積效率：<b>68.0%</b></div></div>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="font-bold text-emerald-600">FCC 面心立方</div><div class="text-xs mt-1">原子數：8×(1/8)+6×(1/2) = <b>4</b><br>配位數：<b>12</b><br>堆積效率：<b>74.0%</b></div></div>
+              </div>
+            </div>
+          ` : `
+            <div class="max-w-3xl bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 class="font-bold text-lg">阿倫尼烏斯方程 (Arrhenius Plot) 計算 E<sub>a</sub></h2>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                <label>T₁ (K) <input id="ar_t1" type="number" step="any" value="300" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label>
+                <label>k₁ <input id="ar_k1" type="number" step="any" value="0.01" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label>
+                <label>T₂ (K) <input id="ar_t2" type="number" step="any" value="320" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label>
+                <label>k₂ <input id="ar_k2" type="number" step="any" value="0.045" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label>
+              </div>
+              <button id="ar_go" class="px-5 py-2 rounded-xl bg-cyan-600 text-white text-sm font-semibold">計算斜率與 E<sub>a</sub></button>
+              <div id="ar_out" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 font-mono text-sm"></div>
+            </div>
+          `}
+        </div>`;
+    }
+
+    function bindElectiveLab() {
+      document.querySelectorAll('.et-btn').forEach(b => b.onclick = () => { state.electiveTab = b.dataset.et; saveState(); renderMain(); });
+      document.querySelectorAll('.ir-btn').forEach(b => b.onclick = () => { state.irSelected = b.dataset.ir; saveState(); renderMain(); });
+      const rf = document.getElementById('rf_go');
+      if (rf) rf.onclick = () => {
+        const s = +document.getElementById('rf_sol').value || 0, f = +document.getElementById('rf_front').value || 1;
+        const val = s / f;
+        document.getElementById('rf_out').textContent = (val < 0 || val > 1) ? '⚠️ 數值異常：Rf 必須介於 0 與 1 之間。' : `R_f = ${val.toFixed(2)}（建議保留 2 位小數）`;
+      };
+      const ar = document.getElementById('ar_go');
+      if (ar) ar.onclick = () => {
+        const t1 = +document.getElementById('ar_t1').value || 300, k1 = Math.max(1e-12, +document.getElementById('ar_k1').value || 0.01);
+        const t2 = +document.getElementById('ar_t2').value || 320, k2 = Math.max(1e-12, +document.getElementById('ar_k2').value || 0.045);
+        const slope = (Math.log(k2) - Math.log(k1)) / ((1/t2) - (1/t1));
+        const ea = (-slope * 8.31) / 1000;
+        document.getElementById('ar_out').textContent = `斜率 = ${slope.toFixed(0)} K  |  活化能 E_a = ${ea.toFixed(2)} kJ mol⁻¹`;
+      };
+    }
+
+    function renderDataBook() {
+      const a = HALF_CELLS.find(x => x.id === state.cellA) || HALF_CELLS[1];
+      const b = HALF_CELLS.find(x => x.id === state.cellB) || HALF_CELLS[4];
+      const cathode = a.e0 >= b.e0 ? a : b;
+      const anode = a.e0 >= b.e0 ? b : a;
+      const eCell = cathode.e0 - anode.e0;
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">📖 E° 速查表與 DSE 常用常數卡</h1>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h2 class="font-bold text-lg">互動標準電極電勢 (E°) 電池組合器</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <label>半電池 1 <select id="cellASel" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border">${HALF_CELLS.map(h => `<option value="${h.id}" ${h.id===a.id?'selected':''}>${h.eq} (${h.e0>=0?'+':''}${h.e0.toFixed(2)} V)</option>`).join('')}</select></label>
+              <label>半電池 2 <select id="cellBSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border">${HALF_CELLS.map(h => `<option value="${h.id}" ${h.id===b.id?'selected':''}>${h.eq} (${h.e0>=0?'+':''}${h.e0.toFixed(2)} V)</option>`).join('')}</select></label>
+            </div>
+            <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-sm space-y-1">
+              <div><b>正極 (陰極 / 還原)：</b><span class="font-mono">${cathode.eq}</span></div>
+              <div><b>負極 (陽極 / 氧化)：</b><span class="font-mono">${anode.ox} → ${anode.red} + ne⁻</span></div>
+              <div class="text-lg font-mono font-bold text-cyan-700 dark:text-cyan-300 pt-1">E°_cell = ${eCell>=0?'+':''}${eCell.toFixed(2)} V</div>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <h2 class="font-bold text-lg mb-3">DSE 考卷附表常用常數</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+              ${DSE_CONSTANTS.map(c => `<div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-xs text-slate-500">${c.name}</div><div class="font-mono font-bold text-indigo-700 dark:text-indigo-300">${c.sym} = ${c.val}</div></div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+    function bindDataBook() {
+      document.getElementById('cellASel').onchange = e => { state.cellA = e.target.value; renderMain(); };
+      document.getElementById('cellBSel').onchange = e => { state.cellB = e.target.value; renderMain(); };
+    }
+
+    function renderCurlyArrows() {
+      const m = state.mechTab || 'electrophilic';
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl sm:text-3xl font-bold">🏹 有機反應機理 (Curly Arrows) 分步示意</h1>
+            <div class="flex gap-2 text-xs">
+              <button data-mech="electrophilic" class="m-btn px-3 py-2 rounded-xl border ${m==='electrophilic'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">親電加成</button>
+              <button data-mech="sn2" class="m-btn px-3 py-2 rounded-xl border ${m==='sn2'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">SN2 背面進攻</button>
+              <button data-mech="frs" class="m-btn px-3 py-2 rounded-xl border ${m==='frs'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">自由基取代</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            ${m === 'electrophilic' ? `
+              <h2 class="font-bold">烯烴與 HBr 的親電加成</h2>
+              <svg viewBox="0 0 420 120" class="w-full h-auto rounded-xl bg-slate-50 dark:bg-slate-800/80 p-2">
+                <text x="65" y="65" font-size="18" font-family="monospace" fill="currentColor">CH₂=CH₂</text>
+                <text x="200" y="65" font-size="18" font-family="monospace" fill="#06b6d4">Hδ⁺—Brδ⁻</text>
+                <path d="M 105 45 Q 150 10 202 45" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                <path d="M 240 45 Q 260 22 280 48" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                <text x="315" y="65" font-size="16" font-family="monospace" fill="currentColor">CH₃CH₂⁺</text>
+              </svg>
+              <p class="text-sm text-slate-600 dark:text-slate-300">步驟 1：C=C 雙鍵電子對攻擊 Hδ⁺，同時 H–Br 鍵異裂形成 Br⁻。步驟 2：Br⁻ 孤電子對攻擊碳正離子生成 CH₃CH₂Br。</p>
+            ` : m === 'sn2' ? `
+              <h2 class="font-bold">SN2 親核取代（單步協同・構型翻轉）</h2>
+              <svg viewBox="0 0 420 120" class="w-full h-auto rounded-xl bg-slate-50 dark:bg-slate-800/80 p-2">
+                <text x="45" y="65" font-size="18" font-family="monospace" fill="#10b981">HO⁻:</text>
+                <text x="155" y="65" font-size="18" font-family="monospace" fill="currentColor">R–CH₂–Br</text>
+                <path d="M 92 48 Q 125 18 158 46" fill="none" stroke="#10b981" stroke-width="2.5"/>
+                <path d="M 218 48 Q 245 20 272 48" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                <text x="300" y="65" font-size="16" font-family="monospace" fill="currentColor">RCH₂OH + Br⁻</text>
+              </svg>
+              <p class="text-sm text-slate-600 dark:text-slate-300">HO⁻ 從離去基 Br⁻ 的背面進攻，經五配位過渡態，同步斷裂 C–Br 鍵並發生 Walden 構型翻轉。</p>
+            ` : `
+              <h2 class="font-bold">自由基取代（UV 光均裂・魚鉤箭嘴）</h2>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 font-mono text-sm space-y-1">
+                <div>1. 引發 (UV)：Cl—Cl → 2 Cl·（均裂 homolytic fission）</div>
+                <div>2. 傳遞：CH₄ + Cl· → ·CH₃ + HCl  ;  ·CH₃ + Cl₂ → CH₃Cl + Cl·</div>
+                <div>3. 終止：Cl· + Cl· → Cl₂  ;  ·CH₃ + ·CH₃ → C₂H₆</div>
+              </div>
+            `}
+          </div>
+        </div>`;
+    }
+    function bindCurlyArrows() {
+      document.querySelectorAll('.m-btn').forEach(b => b.onclick = () => { state.mechTab = b.dataset.mech; renderMain(); });
+    }
+
+    function renderQualGame() {
+      const c = QUAL_CASES[state.qualIdx % QUAL_CASES.length];
+      return `
+        <div class="space-y-6">
+          <div class="flex items-center justify-between">
+            <h1 class="text-2xl sm:text-3xl font-bold">🕵️ 定性分析「未知樣品推理」小遊戲</h1>
+            <button id="qNextBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">隨機下一樣品</button>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-amber-500/10"><b>焰色測試：</b>${c.flame}</div>
+              <div class="p-3.5 rounded-xl bg-cyan-500/10"><b>加 NaOH(aq)：</b>${c.naoh}</div>
+              <div class="p-3.5 rounded-xl bg-indigo-500/10"><b>加 AgNO₃(aq)：</b>${c.agno3}</div>
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800"><b>加熱觀察：</b>${c.heat}</div>
+            </div>
+            <div class="flex flex-wrap gap-3 items-center text-sm">
+              <select id="qCat" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"><option value="Na⁺">Na⁺</option><option value="K⁺">K⁺</option><option value="Ca²⁺">Ca²⁺</option><option value="Cu²⁺">Cu²⁺</option></select>
+              <select id="qAn" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"><option value="Cl⁻">Cl⁻</option><option value="Br⁻">Br⁻</option><option value="I⁻">I⁻</option><option value="CO₃²⁻">CO₃²⁻</option></select>
+              <button id="qCheckBtn" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-semibold">提交推理</button>
+            </div>
+            <div id="qFb" class="hidden p-4 rounded-xl text-sm"></div>
+          </div>
+        </div>`;
+    }
+    function bindQualGame() {
+      const c = QUAL_CASES[state.qualIdx % QUAL_CASES.length];
+      document.getElementById('qNextBtn').onclick = () => { state.qualIdx++; renderMain(); };
+      document.getElementById('qCheckBtn').onclick = () => {
+        const cat = document.getElementById('qCat').value, an = document.getElementById('qAn').value;
+        const fb = document.getElementById('qFb');
+        fb.classList.remove('hidden');
+        if (cat === c.cation && an === c.anion) {
+          fb.className = 'p-4 rounded-xl text-sm bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+          fb.textContent = `✓ 完全正確！樣品含 ${c.cation} 與 ${c.anion}。${c.hint}`;
+        } else {
+          fb.className = 'p-4 rounded-xl text-sm bg-rose-500/15 text-rose-700 dark:text-rose-300';
+          fb.textContent = `✕ 再試試！提示：${c.hint}`;
+        }
+      };
+    }
+
+    function renderMockExam() {
+      const pool = [...MC_DRILLS, ...QBANK_MC.map(q => ({ id:q.id, topic:q.label, q:q.q, options:q.opts, ans:q.ans, explain:q.elim }))];
+      const mm = String(Math.floor(state.mockTimeLeft / 60)).padStart(2, '0');
+      const ss = String(state.mockTimeLeft % 60).padStart(2, '0');
+      let score = 0;
+      if (state.mockSubmitted) pool.forEach(q => { if (state.mockAnswers[q.id] === q.ans) score++; });
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div><h1 class="text-2xl font-bold">⏱️ 限時模擬考試 (Timed Mock Exam)</h1><p class="text-xs text-slate-500">共 ${pool.length} 題精選 MC，限時 5 分鐘。</p></div>
+            <div class="flex items-center gap-3">
+              <div class="font-mono text-2xl font-bold text-rose-600">${mm}:${ss}</div>
+              ${!state.mockActive ? `<button id="mockStartBtn" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-sm font-semibold">開始計時</button>` : `<button id="mockSubmitBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">交卷批改</button>`}
+            </div>
+          </div>
+          ${state.mockSubmitted ? `<div class="p-5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3"><div class="font-bold text-lg">得分：${score} / ${pool.length} (${Math.round(score/pool.length*100)}%)</div><button id="mockImportErr" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">一鍵將錯題匯入錯題本</button></div>` : ''}
+          <div class="space-y-4">
+            ${pool.map((q, i) => `
+              <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="text-xs font-mono text-cyan-600">${q.topic}</div>
+                <div class="font-semibold">${i+1}. ${q.q}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${q.options.map((o, oi) => {
+                    const picked = state.mockAnswers[q.id] === oi;
+                    let cls = picked ? 'bg-cyan-500/15 border-cyan-500 font-semibold' : 'border-slate-200 dark:border-slate-700';
+                    if (state.mockSubmitted) {
+                      if (oi === q.ans) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300';
+                      else if (picked) cls = 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300';
+                    }
+                    return `<button data-mq="${q.id}" data-oi="${oi}" class="mock-opt text-left px-3.5 py-2 rounded-xl text-sm border ${cls}">${String.fromCharCode(65+oi)}. ${o}</button>`;
+                  }).join('')}
+                </div>
+                ${state.mockSubmitted ? `<div class="text-xs p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 mt-1">${q.explain}</div>` : ''}
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function bindMockExam() {
+      const start = document.getElementById('mockStartBtn');
+      if (start) start.onclick = () => {
+        state.mockActive = true; state.mockSubmitted = false; state.mockAnswers = {}; state.mockTimeLeft = 300;
+        clearInterval(mockTimerId);
+        mockTimerId = setInterval(() => {
+          if (state.view !== 'mockexam' || !state.mockActive) return;
+          state.mockTimeLeft--;
+          if (state.mockTimeLeft <= 0) { clearInterval(mockTimerId); state.mockActive = false; state.mockSubmitted = true; toast('時間到，已自動交卷！'); }
+          renderMain();
+        }, 1000);
+        renderMain();
+      };
+      const sub = document.getElementById('mockSubmitBtn');
+      if (sub) sub.onclick = () => { clearInterval(mockTimerId); state.mockActive = false; state.mockSubmitted = true; renderMain(); };
+      document.querySelectorAll('.mock-opt').forEach(b => b.onclick = () => {
+        if (state.mockSubmitted) return;
+        state.mockAnswers[b.dataset.mq] = +b.dataset.oi;
+        renderMain();
+      });
+      const imp = document.getElementById('mockImportErr');
+      if (imp) imp.onclick = () => {
+        const pool = [...MC_DRILLS, ...QBANK_MC.map(q => ({ id:q.id, topic:q.label, q:q.q, options:q.opts, ans:q.ans, explain:q.elim }))];
+        let added = 0;
+        pool.forEach(q => {
+          if (state.mockAnswers[q.id] !== q.ans && !state.errors.some(e => e.id === q.id)) {
+            state.errors.push(q); added++;
+          }
+        });
+        saveState(); toast(`已匯入 ${added} 題錯題至錯題本`);
+      };
+    }
+
+    function renderRevisionHub() {
+      const due = getDueNotes();
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">🧭 備考與間隔重複中心 (SRS Revision)</h1>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h2 class="font-bold text-lg">今日待複習筆記 (${due.length})</h2>
+            ${due.length ? due.slice(0, 8).map(n => `
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 space-y-2">
+                <div class="font-semibold text-sm">${escapeHtml(n.title)}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">${escapeHtml(n.body)}</div>
+                <div class="flex flex-wrap gap-2 pt-1 text-xs">
+                  <button data-srs="${n.id}" data-r="again" class="srs-btn px-3 py-1 rounded-lg bg-rose-500/15 text-rose-600">重來</button>
+                  <button data-srs="${n.id}" data-r="hard" class="srs-btn px-3 py-1 rounded-lg bg-amber-500/15 text-amber-700">困難</button>
+                  <button data-srs="${n.id}" data-r="good" class="srs-btn px-3 py-1 rounded-lg bg-cyan-500/15 text-cyan-700">熟練</button>
+                  <button data-srs="${n.id}" data-r="easy" class="srs-btn px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-700">簡單</button>
+                </div>
+              </div>`).join('') : '<p class="text-sm text-emerald-600">🎉 今日待複習筆記已全部完成！</p>'}
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <h2 class="font-bold text-lg">考前 30 分鐘必查清單</h2>
+            ${CHECKLIST_30MIN.map((c, i) => `
+              <label class="flex items-center gap-3 text-sm cursor-pointer">
+                <input type="checkbox" data-cl="${i}" class="cl-chk w-4 h-4 rounded" ${state.checklistChecked[i]?'checked':''}/>
+                <span>${c}</span>
+              </label>`).join('')}
+          </div>
+        </div>`;
+    }
+    function bindRevisionHub() {
+      document.querySelectorAll('.srs-btn').forEach(b => b.onclick = () => { reviewNoteSRS(b.dataset.srs, b.dataset.r); renderMain(); });
+      document.querySelectorAll('.cl-chk').forEach(c => c.onchange = () => { state.checklistChecked[c.dataset.cl] = c.checked; saveState(); });
+    }
+
+    function renderPhrasebank() {
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">🗣️ Marking Scheme 句式庫</h1>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${PHRASEBANK.map(p => `
+              <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div class="text-xs font-mono text-cyan-600">${p.topic} · ${p.type}</div>
+                <div class="font-semibold text-sm">${p.prompt}</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm leading-relaxed">${p.template}</div>
+                <div class="flex flex-wrap gap-1.5">${p.mandatory.map(m => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">✓ ${m}</span>`).join('')}</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderLabErrors() {
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">🧯 實驗誤差、安全與廢液處理</h1>
+          <div class="space-y-3">
+            ${LAB_ERRORS.map(l => `
+              <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                <div><div class="font-bold text-cyan-700 dark:text-cyan-300">${l.area}</div><div class="text-xs text-slate-500 mt-1">${l.error}</div></div>
+                <div class="p-3 rounded-xl bg-rose-500/10 text-rose-800 dark:text-rose-200 text-xs"><b>誤差影響：</b>${l.effect}</div>
+                <div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 text-xs"><b>改善／安全做法：</b>${l.fix}</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderMatrices() {
+      const tab = state.matrixTab || 'crystal';
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl sm:text-3xl font-bold">📊 跨課題對照與鑑別矩陣</h1>
+            <div class="flex gap-2 text-xs">
+              <button data-mt="crystal" class="mt-btn px-3 py-2 rounded-xl border ${tab==='crystal'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">晶體結構</button>
+              <button data-mt="redox" class="mt-btn px-3 py-2 rounded-xl border ${tab==='redox'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">氧化還原試劑</button>
+              <button data-mt="org" class="mt-btn px-3 py-2 rounded-xl border ${tab==='org'?'bg-cyan-600 text-white border-cyan-600':'border-slate-300 dark:border-slate-700'}">有機鑑別</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            ${tab === 'crystal' ? `<table class="w-full text-sm text-left"><thead class="border-b border-slate-200 dark:border-slate-700"><tr><th class="py-2 pr-3">晶體類型</th><th class="py-2 pr-3">鍵結</th><th class="py-2 pr-3">熔點</th><th class="py-2 pr-3">固態導電</th><th class="py-2 pr-3">水溶/熔融</th><th class="py-2">硬度</th></tr></thead><tbody>${CRYSTAL_MATRIX.map(r => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2.5 pr-3 font-semibold">${r.type}</td><td class="py-2.5 pr-3">${r.bond}</td><td class="py-2.5 pr-3">${r.mp}</td><td class="py-2.5 pr-3">${r.cond_s}</td><td class="py-2.5 pr-3">${r.cond_aq}</td><td class="py-2.5">${r.hardness}</td></tr>`).join('')}</tbody></table>`
+            : tab === 'redox' ? `<table class="w-full text-sm text-left"><thead class="border-b border-slate-200 dark:border-slate-700"><tr><th class="py-2 pr-3">試劑</th><th class="py-2 pr-3">角色</th><th class="py-2 pr-3">顏色變化</th><th class="py-2">備註</th></tr></thead><tbody>${REDOX_MATRIX.map(r => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2.5 pr-3 font-semibold">${r.reagent}</td><td class="py-2.5 pr-3">${r.role}</td><td class="py-2.5 pr-3">${r.from} → ${r.to}</td><td class="py-2.5 text-xs">${r.note}</td></tr>`).join('')}</tbody></table>`
+            : `<div class="space-y-3">${ORG_FLOW.map(o => `<div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm"><b>${o.step}</b> — ${o.test} ⇒ <span class="text-cyan-700 dark:text-cyan-300 font-semibold">${o.result}</span></div>`).join('')}</div>`}
+          </div>
+        </div>`;
+    }
+    function bindMatrices() {
+      document.querySelectorAll('.mt-btn').forEach(b => b.onclick = () => { state.matrixTab = b.dataset.mt; saveState(); renderMain(); });
+    }
+
+    function renderCurvesLab() {
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">📉 圖表與曲線分析實驗室</h1>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <h2 class="font-bold">滴定曲線示意（弱酸 + 強鹼）</h2>
+              <svg viewBox="0 0 360 180" class="w-full h-auto bg-slate-50 dark:bg-slate-800 rounded-xl p-2">
+                <line x1="40" y1="150" x2="330" y2="150" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="40" y1="20" x2="40" y2="150" stroke="#64748b" stroke-width="1.5"/>
+                <path d="M 40 120 Q 120 112 175 100 T 195 60 Q 210 35 320 30" fill="none" stroke="#06b6d4" stroke-width="3"/>
+                <circle cx="195" cy="60" r="4.5" fill="#ef4444"/>
+                <text x="204" y="64" font-size="11" fill="#ef4444">當量點 pH ~8.7</text>
+              </svg>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <h2 class="font-bold">麥克斯韋-玻爾茲曼分佈</h2>
+              <svg viewBox="0 0 360 180" class="w-full h-auto bg-slate-50 dark:bg-slate-800 rounded-xl p-2">
+                <line x1="40" y1="150" x2="330" y2="150" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="40" y1="20" x2="40" y2="150" stroke="#64748b" stroke-width="1.5"/>
+                <path d="M 40 150 Q 95 25 145 85 T 320 148" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                <path d="M 40 150 Q 115 65 185 105 T 320 142" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,3"/>
+                <line x1="230" y1="30" x2="230" y2="150" stroke="#10b981" stroke-width="2"/>
+                <text x="234" y="42" font-size="11" fill="#10b981">Eₐ</text>
+              </svg>
+            </div>
+          </div>
+        </div>`;
+    }
+    function bindCurvesLab() {}
+
+    function renderNotesLog() {
+      const fTopic = state.logFilterTopic || 'all';
+      const fType = state.logFilterType || 'all';
+      const q = (state.logSearch || '').toLowerCase();
+      const items = state.customNotes.filter(n =>
+        (fTopic === 'all' || n.topicId === fTopic) &&
+        (fType === 'all' || n.type === fType) &&
+        (!q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q))
+      );
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl sm:text-3xl font-bold">📒 補充筆記庫 (${state.customNotes.length})</h1>
+            <button onclick="openNotesDrawer()" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">➕ 新增筆記</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="logTopicSel" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="all">全部課題</option>
+              ${SYLLABUS.map(s => `<option value="${s.id}" ${fTopic===s.id?'selected':''}>${s.code} · ${s.title.split(' ')[0]}</option>`).join('')}
+            </select>
+            <input id="logSearchInp" type="text" value="${escapeHtml(state.logSearch)}" placeholder="搜尋筆記..." class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex-1 min-w-[180px]"/>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map(n => `
+              <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono text-indigo-600 dark:text-indigo-300">${n.topicId.toUpperCase()} · ${NOTE_TYPE_LABELS[n.type]||n.type}</span>
+                  <button data-deln="${n.id}" class="del-note text-rose-500 hover:underline">刪除</button>
+                </div>
+                <div class="font-bold text-sm">${escapeHtml(n.title)}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">${escapeHtml(n.body)}</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function bindNotesLog() {
+      document.getElementById('logTopicSel').onchange = e => { state.logFilterTopic = e.target.value; renderMain(); };
+      document.getElementById('logSearchInp').oninput = e => { state.logSearch = e.target.value; renderMain(); };
+      document.querySelectorAll('.del-note').forEach(b => b.onclick = () => {
+        state.customNotes = state.customNotes.filter(n => n.id !== b.dataset.deln);
+        saveState(); renderMain(); toast('已刪除筆記');
+      });
+    }
+
+    function renderPeriodic() {
+      const sel = ELEMENTS.find(e => e.z === state.selectedZ) || ELEMENTS[5];
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">⚛️ 週期表與趨勢分析（含第 1–4 週期 1–36 號）</h1>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono text-cyan-600">Z = ${sel.z} · 第 ${sel.p} 週期 · 第 ${sel.g} 族</div>
+              <div class="text-2xl font-bold">${sel.sym} — ${sel.name} <span class="text-sm font-mono text-slate-500">(${sel.mass})</span></div>
+              <div class="text-xs font-mono mt-1">電子排佈：${sel.cfg} | 電負度：${sel.en||'—'} | 原子半徑：${sel.r} pm | IE₁：${sel.ie} kJ mol⁻¹</div>
+            </div>
+          </div>
+          <div class="periodic-wrapper">
+            <div class="periodic-grid">
+              ${Array.from({length:4}).map((_, pi) => Array.from({length:18}).map((__, gi) => {
+                const el = ELEMENTS.find(x => x.p === pi+1 && x.g === gi+1);
+                if (!el) return `<div></div>`;
+                const active = el.z === state.selectedZ;
+                return `<button data-z="${el.z}" class="el-btn p-1.5 rounded-lg border text-left transition ${CAT_STYLE[el.cat]||'bg-slate-100'} ${active?'ring-2 ring-cyan-500 scale-105':''}">
+                  <div class="text-[9px] font-mono opacity-75">${el.z}</div>
+                  <div class="text-sm font-bold leading-none">${el.sym}</div>
+                  <div class="text-[9px] truncate mt-0.5">${el.name}</div>
+                </button>`;
+              }).join('')).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+    function bindPeriodic() {
+      document.querySelectorAll('.el-btn').forEach(b => b.onclick = () => { state.selectedZ = +b.dataset.z; renderMain(); });
+    }
+
+    function renderReference() {
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">📋 定性分析、乾燥劑與裝置速查</h1>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <h2 class="font-bold">常見焰色測試</h2>
+              <p>Na⁺：金黃色 | K⁺：丁香紫 | Ca²⁺：磚紅 | Cu²⁺：藍綠</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <h2 class="font-bold">氣體乾燥劑禁忌</h2>
+              <p>濃 H₂SO₄ 忌乾 NH₃；CaO 忌乾酸性氣體 (CO₂/SO₂/HCl)；無水 CaCl₂ 忌乾 NH₃。</p>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderDeepNotes() {
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">📚 深度補遺：機理／物化／選修</h1>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${DEFAULT_MERGED_NOTES.map(n => `
+              <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div class="text-xs font-mono text-indigo-600 dark:text-indigo-300">${n.topicId.toUpperCase()}</div>
+                <div class="font-bold text-sm">${n.title}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">${n.body}</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderLab(kind) {
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-bold">🧪 互動實驗室：${kind.toUpperCase()}</h1>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            ${kind === 'iupac' ? `
+              <div class="font-mono text-xl font-bold text-cyan-700 dark:text-cyan-300">${IUPAC_BANK[state.iupacIdx%IUPAC_BANK.length].formula}</div>
+              <div class="text-sm">命名：<b>${IUPAC_BANK[state.iupacIdx%IUPAC_BANK.length].name}</b> (${IUPAC_BANK[state.iupacIdx%IUPAC_BANK.length].group})</div>
+              <div class="text-xs text-slate-500">${IUPAC_BANK[state.iupacIdx%IUPAC_BANK.length].reflux}</div>
+              <button id="iupacNext" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">下一化合物</button>
+            ` : `<p class="text-sm text-slate-600 dark:text-slate-300">已整合至「進階計數工作台」、「E° 速查表」及「圖表實驗室」，可由左側選單直接切換使用。</p>`}
+          </div>
+        </div>`;
+    }
+    function bindLab(kind) {
+      const n = document.getElementById('iupacNext');
+      if (n) n.onclick = () => { state.iupacIdx++; renderMain(); };
+    }
+
+    function renderDrill(kind) {
+      if (kind === 'flashcards') {
+        const fc = FLASHCARDS[state.flashIdx % FLASHCARDS.length];
+        return `<div class="space-y-4"><h1 class="text-2xl font-bold">🃏 閃卡速記</h1><div class="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-4"><div class="text-lg font-bold">${fc.front}</div><div id="fcBack" class="hidden text-cyan-700 dark:text-cyan-300 font-semibold">${fc.back}</div><div class="flex justify-center gap-3"><button onclick="document.getElementById('fcBack').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">顯示答案</button><button id="fcNext" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">下一張</button></div></div></div>`;
+      }
+      if (kind === 'errors') {
+        return `<div class="space-y-4"><h1 class="text-2xl font-bold">📓 錯題本 (${state.errors.length})</h1>${state.errors.length ? state.errors.map(e => `<div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-sm"><div class="font-semibold">${e.q}</div><div class="text-xs text-emerald-600 mt-1">解析：${e.explain}</div></div>`).join('') : '<p class="text-sm text-slate-500">目前沒有錯題。到「限時模擬考試」交卷即可一鍵匯入錯題。</p>'}</div>`;
+      }
+      return `<div class="space-y-4"><h1 class="text-2xl font-bold">🎯 ${kind === 'mc' ? 'MC 排除法操練' : '長題目關鍵字清單'}</h1>${MC_DRILLS.map(m => `<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5 text-sm"><div class="text-xs font-mono text-cyan-600">${m.topic}</div><div class="font-semibold">${m.q}</div><div class="text-xs text-slate-500">提示：${m.hint}</div><div class="text-xs text-emerald-600">答案：${String.fromCharCode(65+m.ans)}. ${m.options[m.ans]} — ${m.explain}</div></div>`).join('')}</div>`;
+    }
+    function bindDrill(kind) {
+      const f = document.getElementById('fcNext');
+      if (f) f.onclick = () => { state.flashIdx++; renderMain(); };
+    }
+
+    function renderTopic(t) {
+      const done = state.completed.includes(t.id);
+      const merged = state.customNotes.filter(n => n.topicId === t.id);
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-mono text-cyan-600">${t.code}</div>
+              <h1 class="text-2xl sm:text-3xl font-bold">${t.icon} ${t.title}</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${t.summary}</p>
+            </div>
+            <button id="toggleDoneBtn" class="px-4 py-2 rounded-xl text-sm font-semibold ${done?'bg-emerald-600 text-white':'bg-slate-200 dark:bg-slate-800'}">${done?'✓ 已完成':'標記完成'}</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2"><div class="font-bold">實驗裝置與試劑</div><p><b>裝置：</b>${t.apparatus}</p><p><b>試劑：</b>${t.reagents}</p><p><b>顏色變化：</b>${t.colors}</p></div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2"><div class="font-bold text-rose-600">常見陷阱與 5** 範本</div><p>${t.traps}</p><div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 text-xs">${t.modelAnswer}</div></div>
+          </div>
+          ${merged.length ? `<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3"><h2 class="font-bold">已合併補充筆記 (${merged.length})</h2>${merged.map(n => `<div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm"><div class="font-semibold">${escapeHtml(n.title)}</div><div class="text-xs text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-wrap">${escapeHtml(n.body)}</div></div>`).join('')}</div>` : ''}
+        </div>`;
+    }
+    function bindTopic(t) {
+      document.getElementById('toggleDoneBtn').onclick = () => {
+        if (state.completed.includes(t.id)) state.completed = state.completed.filter(x => x !== t.id);
+        else state.completed.push(t.id);
+        saveState(); renderMain();
+      };
+    }
+
+    // =========================================================================
+    // 6. GLOBAL EVENT BINDINGS & INIT
+    // =========================================================================
+    document.getElementById('menuToggle').onclick = () => {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.toggle('hidden');
+    };
+    document.getElementById('sidebarOverlay').onclick = closeSidebar;
+    document.getElementById('themeToggle').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); };
+    document.getElementById('langToggle').onclick = () => {
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      applyLanguage();
+      saveState();
+      renderMain();
+      toast(state.lang === 'zh' ? '已切換至繁體中文' : 'Switched to English');
+    };
+    document.getElementById('openNotesDrawerBtn').onclick = () => openNotesDrawer();
+    document.getElementById('closeNotesDrawerBtn').onclick = closeNotesDrawer;
+    document.getElementById('notesDrawerOverlay').onclick = closeNotesDrawer;
+    document.getElementById('quickNoteForm').onsubmit = e => {
+      e.preventDefault();
+      state.customNotes.unshift({
+        id: 'n_' + Date.now(),
+        topicId: document.getElementById('qNoteTopic').value,
+        type: document.getElementById('qNoteType').value,
+        title: document.getElementById('qNoteTitle').value.trim(),
+        body: document.getElementById('qNoteBody').value.trim(),
+      });
+      e.target.reset();
+      saveState(); closeNotesDrawer(); renderMain(); toast('已儲存並合併至課題');
+    };
+    document.getElementById('restoreDefaultNotesBtn').onclick = () => {
+      state.customNotes = DEFAULT_MERGED_NOTES.map(n => ({ ...n }));
+      saveState(); renderMain(); toast('已還原預設筆記');
+    };
+    document.getElementById('resetProgressBtn').onclick = () => {
+      state.completed = []; state.errors = []; state.srs = {}; state.checklistChecked = {};
+      saveState(); renderMain(); toast('已重設本地進度與錯題本');
+    };
+
+    loadState();
+    setupSearch();
+    renderMain();
+  </script>
+</body>
+</html>
